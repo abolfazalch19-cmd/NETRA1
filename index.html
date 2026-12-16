@@ -477,6 +477,7 @@ body.drawer-open .bottom-nav{
 body.drawer-open .bottom-nav{transform:translate3d(-50%,calc(100% + 30px),0)!important;opacity:0;pointer-events:none;filter:blur(4px)}
 @media(prefers-reduced-motion:reduce){.bottom-nav{transition:none!important}}
 </style>
+<style>[hidden]{display:none!important}</style>
 </head>
 <body>
 <script>try{if(localStorage.getItem("netra-theme")==="light")document.body.classList.add("light")}catch(e){}
@@ -557,7 +558,17 @@ $$('[data-footer-view]').forEach(b=>b.addEventListener('click',()=>{showView(b.d
 </section>
 <section class="view" id="adminView">
   <div class="admin-top"><div><div class="eyebrow" data-i18n="controlCenter">CONTROL CENTER</div><h1 class="page-title" data-i18n="adminTitle">Admin panel</h1></div><button class="smallbtn" id="adminBack" data-i18n="backToHome">Back to Home</button></div>
-  <p class="content" data-i18n="adminDemoNote">Demo admin panel: changes are saved in this browser only. Add real authentication and a backend before publishing publicly.</p>
+  <p class="content" id="adminAuthMessage">برای مدیریت NETRA وارد حساب مدیر شوید.</p>
+  <div class="card" id="adminLoginCard" style="margin-top:20px">
+    <h2>ورود مدیر</h2>
+    <div class="admin-form">
+      <input id="adminEmail" type="email" autocomplete="username" placeholder="ایمیل مدیر">
+      <input id="adminPassword" type="password" autocomplete="current-password" placeholder="رمز عبور" required>
+      <button class="btn primary" id="adminLoginButton" type="button">ورود امن</button>
+    </div>
+  </div>
+  <div id="adminManagement" hidden>
+  <div class="admin-top" style="margin-top:14px"><span class="muted" id="adminSignedInAs"></span><button class="smallbtn" id="adminLogoutButton" type="button">خروج</button></div>
   <div class="card" style="margin-top:20px">
     <h2 data-i18n="addProxy">Add a proxy</h2>
     <div class="admin-form">
@@ -573,6 +584,7 @@ $$('[data-footer-view]').forEach(b=>b.addEventListener('click',()=>{showView(b.d
     <h2 data-i18n="announcement">Announcement</h2>
     <div class="admin-form"><textarea id="announcementText" class="full" placeholder="Write an announcement..." data-i18n-placeholder="announcementPlaceholder"></textarea><button class="btn primary full" id="saveAnnouncement" data-i18n="saveAnnouncement">Save announcement</button></div>
     <p class="muted" id="announcementPreview"></p>
+  </div>
   </div>
 </section>
 </main>
@@ -637,6 +649,7 @@ $$('[data-footer-view]').forEach(b=>b.addEventListener('click',()=>{showView(b.d
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const translations={
 en:{eyebrow:"TELEGRAM PROXY HUB",heroTitle:'Stay connected.<br><span>Stay NETRA.</span>',heroText:"A clean place to discover Telegram proxy links and follow network updates.",joinTelegram:"Join Telegram ↗",adminAccess:"Admin panel",totalProxies:"TOTAL PROXIES",activeServers:"ACTIVE SERVERS",community:"COMMUNITY",latest:"LATEST",proxyList:"Proxy List",aboutEyebrow:"WHO WE ARE",aboutTitle:"About NETRA",aboutText:"NETRA is a Telegram proxy hub built around simple access, clear information and a clean experience. Our goal is to make finding and opening published proxy links straightforward, without unnecessary steps or clutter.",ourFocus:"OUR FOCUS",simpleAccess:"Simple access",simpleAccessText:"A clear list of proxy links, with a direct route to open each one in Telegram.",ourApproach:"OUR APPROACH",clearExperience:"Clear experience",clearExperienceText:"A lightweight interface, useful status labels and settings that stay the way you choose.",whyNetra:"THE IDEA",builtForClarity:"Built for clarity.",aboutMore:"NETRA brings the proxy list, server overview and official announcements together in one place. We keep the experience focused: open the site, find what you need and continue in Telegram. Availability can change, so always check the status shown on the site and follow the official channel for the latest information.",followChannelText:"Follow the official NETRA channel for announcements and newly published links.",visitChannel:"Visit channel ↗",networkOverview:"NETWORK OVERVIEW",serversTitle:"Servers",serversText:"Browse the proxy entries published by NETRA. Availability labels are managed by the site administrator.",serverStatus:"Server status",controlCenter:"CONTROL CENTER",adminTitle:"Admin panel",backToHome:"Back to Home",adminDemoNote:"Demo admin panel: changes are saved in this browser only. Add real authentication and a backend before publishing publicly.",addProxy:"Add a proxy",proxyNamePlaceholder:"Proxy name",proxyUrlPlaceholder:"Telegram proxy URL (https://t.me/proxy...)",active:"Active",inactive:"Inactive",addProxyButton:"Add proxy",announcement:"Announcement",announcementPlaceholder:"Write an announcement...",saveAnnouncement:"Save announcement",chooseLanguage:"Choose the language for NETRA",preferences:"PREFERENCES",appearance:"Appearance",language:"Language",drawerNote:"Your preferences are saved on this device.",quickAccess:"QUICK ACCESS",notifications:"Notifications",adminMenu:"Admin Panel",telegramChannel:"Telegram Channel",aboutNetraMenu:"About NETRA",helpCenter:"Help Center",favorites:"Favorites",shareNetra:"Share NETRA",installApp:"Install App",privacy:"Privacy",home:"Home",about:"About",servers:"Servers",connect:"Open in Telegram ↗",noProxies:"No proxies have been added yet.",saved:"Saved",added:"Proxy added",invalidLink:"Please enter a valid Telegram proxy link.",deleted:"Proxy deleted",remove:"Delete",announcementEmpty:"No announcement yet."},
@@ -728,8 +741,8 @@ Object.keys(featureTranslations).forEach(code=>Object.assign(translations[code],
 const fallback={};
 const supportedLanguages=["en","fa","ar","de","tr","fr","es","ru","hi","zh","ja"];
 let lang=supportedLanguages.includes(localStorage.getItem("netra-lang"))?localStorage.getItem("netra-lang"):"en";
-let proxies=JSON.parse(localStorage.getItem("netra-proxies")||"[]");
-let announcement=localStorage.getItem("netra-announcement")||"";
+let proxies=[];
+let announcement="";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let theme=localStorage.getItem("netra-theme")==="light"?"light":"dark";
 function applyTheme(){document.body.classList.toggle("light",theme==="light");const metaTheme=document.querySelector('meta[name="theme-color"]');if(metaTheme)metaTheme.content=theme==="light"?"#FFFFFF":"#090b0a";const toggle=$("#themeToggle");if(toggle){toggle.classList.toggle("on",theme==="light");toggle.setAttribute("aria-checked",String(theme==="light"));toggle.setAttribute("aria-label",theme==="light"?t("lightMode"):t("darkMode"));}}
@@ -750,7 +763,7 @@ ja:{desc:"NETRA は Telegram プロキシリンクを簡単に確認して開け
 };
 function updateFooterLanguage(){const d=footerI18n[lang]||footerI18n.en;const f=document.querySelector('.site-footer');if(!f)return;const desc=f.querySelector('.footer-description');if(desc)desc.textContent=d.desc;const cols=f.querySelectorAll('.footer-column');if(cols.length>1){const h0=cols[0].querySelector('h3'),h1=cols[1].querySelector('h3');if(h0)h0.textContent=d.quick;if(h1)h1.textContent=d.info;const b0=cols[0].querySelectorAll('button');[d.home,d.servers,d.favorites,d.about].forEach((v,i)=>{if(b0[i])b0[i].textContent=v});const b1=cols[1].querySelectorAll('button');[d.privacy,d.terms].forEach((v,i)=>{if(b1[i])b1[i].textContent=v});const a=cols[1].querySelector('a');if(a)a.textContent=d.contact+' ↗'}const notice=f.querySelector('.footer-notice');if(notice)notice.textContent=d.notice;f.dir=['fa','ar'].includes(lang)?'rtl':'ltr';}
 function applyLanguage(){const dict={...translations.en,...(translations[lang]||translations.en)};document.documentElement.lang=lang;document.documentElement.dir=["fa","ar"].includes(lang)?"rtl":"ltr";$$("[data-i18n]").forEach(el=>el.textContent=dict[el.dataset.i18n]||translations.en[el.dataset.i18n]||el.textContent);$$("[data-i18n-html]").forEach(el=>el.innerHTML=dict[el.dataset.i18nHtml]||translations.en[el.dataset.i18nHtml]);$$("[data-i18n-placeholder]").forEach(el=>el.placeholder=dict[el.dataset.i18nPlaceholder]||translations.en[el.dataset.i18nPlaceholder]);$("#languageOpen").textContent=languageLabel(lang)+" ⌄";render();renderLanguageOptions();renderLegalPages();applyTheme();updateFooterLanguage()}
-function save(){localStorage.setItem("netra-proxies",JSON.stringify(proxies))}
+function save(){}
 function validTelegramLink(url){try{let u=new URL(url);return (u.hostname==="t.me"||u.hostname==="telegram.me")&&u.pathname.toLowerCase().startsWith("/proxy")}catch(e){return false}}
 let favorites=JSON.parse(localStorage.getItem("netra-favorites")||"[]");
 function isFavorite(id){return favorites.some(x=>String(x)===String(id))}
@@ -766,7 +779,7 @@ function showView(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id===
 $$(".nav-btn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 function drawer(open){const d=$("#drawer"),b=$("#backdrop");d.classList.remove("dragging");b.classList.remove("dragging");d.style.transform="";b.style.opacity="";b.style.visibility="";b.style.pointerEvents="";d.classList.toggle("open",open);b.classList.toggle("open",open);document.body.classList.toggle("drawer-open",open)}
 $("#menuOpen").addEventListener("click",()=>drawer(true));$("#menuClose").addEventListener("click",()=>drawer(false));$("#backdrop").addEventListener("click",()=>drawer(false));
-$("#adminItem").addEventListener("click",()=>{drawer(false);showView("adminView")});
+$("#adminItem").addEventListener("click",()=>{drawer(false);openAdminView()});
 $("#aboutItem").addEventListener("click",()=>{drawer(false);showView("aboutView")});
 $("#notificationsItem").addEventListener("click",()=>{drawer(false);showView("notificationsView")});
 $("#helpItem").addEventListener("click",()=>toast(t("helpComingSoon")));
@@ -801,15 +814,15 @@ $("#languageOpen").addEventListener("click",openLanguagePicker);
 $("#languageClose").addEventListener("click",closeLanguagePicker);
 $("#langBackdrop").addEventListener("click",e=>{if(e.target===$("#langBackdrop"))closeLanguagePicker()});
 $("#languageOptions").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;lang=b.dataset.lang;localStorage.setItem("netra-lang",lang);applyLanguage();closeLanguagePicker();toast(t("saved"))});
-$("#openAdmin").addEventListener("click",()=>showView("adminView"));$("#adminBack").addEventListener("click",()=>showView("homeView"));
-$("#addProxy").addEventListener("click",()=>{const name=$("#proxyName").value.trim(),url=$("#proxyUrl").value.trim(),status=$("#proxyStatus").value,ping=$("#proxyPing").value.trim();if(!name||!validTelegramLink(url)){toast(t("invalidLink"));return}proxies.push({id:Date.now(),name,url,status,ping:ping?Number(ping):null,date:new Date().toLocaleDateString()});save();$("#proxyName").value="";$("#proxyUrl").value="";$("#proxyPing").value="";render();toast(t("added"))});
+$("#openAdmin").addEventListener("click",()=>openAdminView());$("#adminBack").addEventListener("click",()=>showView("homeView"));
+$("#addProxy").addEventListener("click",async()=>{if(!netraIsAdmin){toast("ورود مدیر لازم است");return}const name=$("#proxyName").value.trim(),url=$("#proxyUrl").value.trim(),status=$("#proxyStatus").value,ping=$("#proxyPing").value.trim();if(!name||!validTelegramLink(url)){toast(t("invalidLink"));return}const {error}=await netraDb.from("proxies").insert({name,url,status,ping:ping?Number(ping):null,date:new Date().toLocaleDateString()});if(error){console.error(error);toast("ذخیره پروکسی ناموفق بود");return}$("#proxyName").value="";$("#proxyUrl").value="";$("#proxyPing").value="";await loadNetraPublicData();toast(t("added"))});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-favorite]");if(b)toggleFavorite(b.dataset.favorite)});
 $("#favoritesBack").addEventListener("click",()=>showView("homeView"));$("#notificationsBack").addEventListener("click",()=>showView("homeView"));
 function updateNotificationPermission(){const el=$("#notificationPermissionText"),btn=$("#enableNotifications");if(!el||!btn)return;if(!("Notification" in window)){el.textContent=t("notificationsUnsupported");btn.disabled=true;return}const granted=Notification.permission==="granted";el.textContent=granted?t("notificationsEnabled"):Notification.permission==="denied"?t("notificationsBlocked"):t("notificationPermissionInfo");btn.textContent=granted?t("notificationsEnabled"):t("enableNotifications");btn.disabled=granted}
 $("#enableNotifications").addEventListener("click",async()=>{if(!("Notification" in window)){toast(t("notificationsUnsupported"));return}try{const permission=await Notification.requestPermission();updateNotificationPermission();if(permission==="granted")toast(t("notificationsEnabled"));else toast(t("notificationsBlocked"))}catch(e){toast(t("notificationsUnsupported"))}});
 updateNotificationPermission();
-$("#adminList").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;proxies=proxies.filter(p=>String(p.id)!==b.dataset.delete);save();render();toast(t("deleted"))});
-$("#saveAnnouncement").addEventListener("click",()=>{const previous=announcement;announcement=$("#announcementText").value.trim();localStorage.setItem("netra-announcement",announcement);render();if(announcement&&announcement!==previous&&"Notification" in window&&Notification.permission==="granted"){try{new Notification("NETRA",{body:announcement})}catch(e){}}toast(t("saved"))});
+$("#adminList").addEventListener("click",async e=>{const b=e.target.closest("[data-delete]");if(!b||!netraIsAdmin)return;const {error}=await netraDb.from("proxies").delete().eq("id",b.dataset.delete);if(error){console.error(error);toast("حذف پروکسی ناموفق بود");return}await loadNetraPublicData();toast(t("deleted"))});
+$("#saveAnnouncement").addEventListener("click",async()=>{if(!netraIsAdmin){toast("ورود مدیر لازم است");return}const previous=announcement,next=$("#announcementText").value.trim();const {error}=await netraDb.from("announcements").update({content:next,updated_at:new Date().toISOString()}).eq("id",1);if(error){console.error(error);toast("ذخیره اطلاعیه ناموفق بود");return}announcement=next;render();if(announcement&&announcement!==previous&&"Notification" in window&&Notification.permission==="granted"){try{new Notification("NETRA",{body:announcement})}catch(e){}}toast(t("saved"))});
 let toastTimer;function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900)}
 /* NETRA v37 — full-surface proportional drawer swipe */
 let drawerDrag=null;
@@ -857,6 +870,53 @@ document.addEventListener("touchmove",e=>{if(drawerDrag&&e.touches.length===1)mo
 document.addEventListener("touchend",endDrawerDrag,{passive:true});
 document.addEventListener("touchcancel",endDrawerDrag,{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){drawer(false);closeLanguagePicker()}});
+// NETRA v49 — Supabase Auth + RLS-protected admin data.
+const NETRA_SUPABASE_URL="https://snucuwkfpzvngqsgbdoc.supabase.co";
+const NETRA_SUPABASE_PUBLISHABLE_KEY="sb_publishable_yTVE-rQph1KkqJdasrEYxg_tn9JUD6m";
+const netraDb=window.supabase.createClient(NETRA_SUPABASE_URL,NETRA_SUPABASE_PUBLISHABLE_KEY);
+let netraIsAdmin=false;
+function setAdminUi(isAdmin,email=""){
+ netraIsAdmin=!!isAdmin;
+ $("#adminLoginCard").hidden=netraIsAdmin;
+ $("#adminManagement").hidden=!netraIsAdmin;
+ $("#adminAuthMessage").textContent=netraIsAdmin?"دسترسی مدیر تأیید شد.":"برای مدیریت NETRA وارد حساب مدیر شوید.";
+ $("#adminSignedInAs").textContent=email?`واردشده: ${email}`:"";
+}
+async function verifyNetraAdmin(session){
+ if(!session?.user){setAdminUi(false);return false}
+ const {data,error}=await netraDb.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+ if(error){console.error(error);setAdminUi(false);$("#adminAuthMessage").textContent="بررسی دسترسی مدیر انجام نشد. تنظیمات دیتابیس را بررسی کنید.";return false}
+ setAdminUi(!!data,session.user.email||"");
+ return !!data;
+}
+async function loadNetraPublicData(){
+ const [proxyResult,announcementResult]=await Promise.all([
+  netraDb.from("proxies").select("id,name,url,status,ping,date,created_at").order("created_at",{ascending:true}),
+  netraDb.from("announcements").select("content").eq("id",1).maybeSingle()
+ ]);
+ if(proxyResult.error){console.error(proxyResult.error);toast("دریافت فهرست پروکسی‌ها ناموفق بود");}
+ else proxies=(proxyResult.data||[]).map(p=>({...p,date:p.date|| (p.created_at?new Date(p.created_at).toLocaleDateString():"")}));
+ if(announcementResult.error)console.error(announcementResult.error);
+ else announcement=announcementResult.data?.content||"";
+ render();
+ if($("#announcementText"))$("#announcementText").value=announcement;
+}
+async function openAdminView(){showView("adminView");const {data:{session}}=await netraDb.auth.getSession();if(session){const allowed=await verifyNetraAdmin(session);if(!allowed)await netraDb.auth.signOut()}else setAdminUi(false)}
+$("#adminLoginButton").addEventListener("click",async()=>{
+ const email=$("#adminEmail").value.trim(),password=$("#adminPassword").value;
+ if(!email||!password){toast("ایمیل و رمز عبور را وارد کنید");return}
+ $("#adminLoginButton").disabled=true;
+ const {data,error}=await netraDb.auth.signInWithPassword({email,password});
+ $("#adminLoginButton").disabled=false;
+ if(error){console.error(error);toast("ورود ناموفق بود؛ ایمیل و رمز را بررسی کنید");return}
+ const allowed=await verifyNetraAdmin(data.session);
+ if(allowed){$("#adminPassword").value="";await loadNetraPublicData();toast("ورود مدیر موفق بود")}
+ else{await netraDb.auth.signOut();toast("این حساب مجوز مدیریت NETRA ندارد")}
+});
+$("#adminLogoutButton").addEventListener("click",async()=>{await netraDb.auth.signOut();setAdminUi(false);toast("خارج شدید")});
+netraDb.auth.onAuthStateChange((_event,session)=>{if(!session)setAdminUi(false)});
+setAdminUi(false);
+loadNetraPublicData();
 applyTheme();applyLanguage();if(announcement)$("#announcementText").value=announcement;
 setTimeout(()=>$("#introLogo").classList.add("move-a"),850);
 setTimeout(()=>{
