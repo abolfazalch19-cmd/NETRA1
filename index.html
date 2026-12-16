@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b0a">
+<title>NETRA — Telegram Proxy Hub</title>
+<style>
+:root{--bg:#050706;--panel:#0B100D;--panel2:#101713;--text:#F2F7F3;--muted:#929D96;--line:#202B24;--green:#46E093;--green2:#2FCB7D;--shadow:0 18px 55px rgba(0,0,0,.58)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;transition:background-color .16s ease,color .16s ease}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+body.light{--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#FFFFFF;--text:#17231C;--muted:#69766E;--line:#E7EEE9;--shadow:0 2px 8px rgba(22,45,31,.035);background:#FFFFFF}
+.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-size:23px;font-weight:900;letter-spacing:.18em}.brand b{color:var(--green)}.top-actions{display:flex;align-items:center;gap:10px}.iconbtn{width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);display:grid;place-items:center;font-size:19px;transition:.2s}.iconbtn:hover{border-color:var(--green);transform:translateY(-2px)}.menu-trigger{font-size:21px}
+main{padding:42px 0 125px}.view{display:none;animation:enter .35s ease both}.view.active{display:block}@keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.hero{padding:42px 0 28px;max-width:760px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:800}.hero h1{font-size:clamp(38px,7vw,72px);line-height:1.02;letter-spacing:-.055em;margin:15px 0}.hero h1 span{color:var(--green)}.hero p{color:var(--muted);max-width:560px;font-size:16px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{border:1px solid var(--line);border-radius:13px;padding:12px 18px;background:var(--panel);color:var(--text);font-weight:750;transition:.2s}.btn.primary{background:var(--green);border-color:var(--green);color:#10170d}.btn:hover{transform:translateY(-2px)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:34px 0 15px}.section-head h2{margin:0;font-size:22px;letter-spacing:-.03em}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}.stat{font-size:28px;font-weight:850;letter-spacing:-.04em}.stat-label{color:var(--muted);font-size:12px;margin-top:5px}.proxy-list{display:grid;gap:12px}
+.proxy-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.proxy-number{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:34px;padding:0 10px;border-radius:12px;background:var(--panel2);color:var(--muted);font-size:12px;font-weight:850;letter-spacing:.04em}
+.ping-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 10px;background:color-mix(in srgb,var(--green) 12%,var(--panel));color:var(--green);font-size:11px;font-weight:850;white-space:nowrap}
+.ping-pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.connect{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:10px 14px;border:0;border-radius:12px;background:var(--green);color:#10170d;font-weight:850;text-decoration:none;min-height:38px}
+.proxy-actions .connect[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.proxy{display:flex;align-items:center;justify-content:space-between;gap:15px}.proxy-title{font-weight:800}.proxy-meta{font-size:12px;color:var(--muted);margin-top:4px}.status{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-size:11px;font-weight:800}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}.connect{white-space:nowrap;padding:10px 14px;border:0;border-radius:11px;background:var(--green);color:#10170d;font-weight:850}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}.page-title{font-size:clamp(32px,5vw,48px);letter-spacing:-.05em;margin:12px 0}.content{max-width:720px;color:var(--muted)}.admin-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.admin-form input,.admin-form textarea,.admin-form select,.search{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);outline:none}.admin-form textarea{grid-column:1/-1;min-height:78px;resize:vertical}.admin-form .full{grid-column:1/-1}.admin-list{display:grid;gap:8px;margin-top:15px}.admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}.smallbtn{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--panel2);color:var(--text)}.smallbtn.danger{color:#ff8585}.bottom-nav{position:fixed;z-index:20;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:7px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 36px rgba(15,35,22,.18),0 3px 8px rgba(15,35,22,.08);backdrop-filter:blur(18px)}.nav-btn{min-width:94px;padding:10px 15px;border:0;border-radius:17px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:750;transition:background .22s,color .22s,transform .22s}.nav-btn.active{background:var(--panel2);color:var(--green)}.nav-btn:active{transform:scale(.95)}.nav-icon{font-size:17px}.drawer-backdrop{position:fixed;inset:0;background:#0008;z-index:29;opacity:0;visibility:hidden;transition:.25s}.drawer-backdrop.open{opacity:1;visibility:visible}.drawer{position:fixed;z-index:30;top:0;bottom:0;left:0;width:min(350px,88vw);padding:24px;background:var(--panel);border-right:1px solid var(--line);box-shadow:18px 0 55px rgba(0,0,0,.22);transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:10px}.drawer.open{transform:translateX(0)}.drawer.dragging,.drawer-backdrop.dragging{transition:none!important;will-change:transform,opacity}.drawer.dragging{touch-action:pan-y}.drawer-backdrop.dragging{transition:none!important}.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line)}.drawer-label{font-size:10px;color:var(--muted);letter-spacing:.2em;font-weight:850;text-transform:uppercase;margin:4px 0}.setting-row{box-shadow:0 8px 22px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.04);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 13px;border:1px solid var(--line);border-radius:15px;background:var(--panel2);width:100%;min-width:0;overflow:hidden}.setting-left{display:flex;align-items:center;gap:10px;font-weight:750;min-width:0;flex:1 1 auto;overflow:hidden}.setting-left [data-i18n]{min-width:0;overflow-wrap:anywhere}.setting-icon{width:36px;height:36px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:18px}.switch{position:relative;display:block;flex:0 0 48px;width:48px;min-width:48px;height:27px;border:0;border-radius:30px;background:#46534B;padding:0;transition:background .2s;overflow:hidden}.switch:after{content:"";position:absolute;left:3px;top:3px;display:block;width:21px;height:21px;border-radius:50%;background:#FFFFFF;transition:transform .2s}.switch.on{background:var(--green2)}.switch.on:after{transform:translateX(21px);background:#10200c}.language-select{max-width:145px;background:var(--bg);color:var(--text);border:1px solid var(--line);padding:9px;border-radius:10px}.drawer-note{margin-top:auto;color:var(--muted);font-size:12px}.toast{position:fixed;z-index:50;left:50%;bottom:100px;transform:translate(-50%,15px);opacity:0;background:var(--panel);border:1px solid var(--line);padding:10px 15px;border-radius:12px;box-shadow:var(--shadow);transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.admin-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.admin-hidden{display:none}.hamburger{display:flex;flex-direction:column;gap:5px}.hamburger i{width:18px;height:2px;background:currentColor;border-radius:2px}
+
+.share-card{margin:22px 0 14px;text-align:center;padding:30px 20px;background:linear-gradient(145deg,color-mix(in srgb,var(--green) 9%,var(--panel)),var(--panel));border-radius:26px}
+.share-brand-mark{width:62px;height:62px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;background:var(--bg);border:1px solid color-mix(in srgb,var(--green) 45%,var(--line));font-size:27px;font-weight:950;letter-spacing:-.08em;box-shadow:0 8px 26px color-mix(in srgb,var(--green) 14%,transparent)}
+.share-brand-mark span{color:var(--green)}.share-card-title{font-size:23px;font-weight:950;letter-spacing:.18em}.share-card-subtitle{font-size:13px;margin-top:3px}.share-url-row{display:flex;align-items:center;gap:9px;margin-top:22px;padding:8px;border:1px solid var(--line);border-radius:15px;background:var(--bg)}.share-url-row>span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:0 8px;font-size:12px;color:var(--muted)}.share-url-row .btn{white-space:nowrap;padding:10px 13px}.share-url-row .btn:disabled{opacity:.48;cursor:not-allowed;transform:none}.share-option[aria-disabled="true"]{opacity:.42;pointer-events:none}.share-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.share-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:94px;border:1px solid var(--line);border-radius:18px;background:var(--panel);font-weight:800;transition:transform .2s,border-color .2s}.share-option:hover{transform:translateY(-3px);border-color:var(--green)}.share-option-icon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--green) 15%,var(--panel));color:var(--green);font-size:20px}.share-footnote{font-size:12px;margin-top:16px}
+
+@media(max-width:700px){.wrap{width:min(100% - 28px,560px)}main{padding-top:25px}.hero{padding-top:30px}.grid{grid-template-columns:1fr 1fr}.proxy{align-items:flex-start}.connect{font-size:12px;padding:9px 10px}.nav-btn{min-width:82px;padding:10px 11px}.admin-form{grid-template-columns:1fr}.admin-form textarea,.admin-form .full{grid-column:auto}}
+@media(max-width:390px){.nav-btn{min-width:72px;font-size:12px;gap:5px}.nav-icon{font-size:15px}.grid{gap:9px}.card{padding:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Full-screen brand reveal: A appears, travels to the final position, then NETR reveals. */
+.intro-screen{position:fixed;inset:0;z-index:100;background:#080F0B;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+.intro-screen.done{opacity:0;visibility:hidden;pointer-events:none}
+.intro-logo{position:relative;width:min(360px,88vw);height:104px;display:flex;align-items:center;justify-content:flex-start;font-size:clamp(50px,11vw,76px);font-weight:950;letter-spacing:.13em;color:#F5F8F5}
+.intro-letters{opacity:0;transform:translateX(-12px);white-space:nowrap;color:#F5F8F5;transition:opacity .5s ease,transform .5s ease}
+.intro-initial{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#46E093;line-height:1;transition:left .85s cubic-bezier(.2,.8,.2,1),transform .85s cubic-bezier(.2,.8,.2,1)}
+.intro-logo.move-a .intro-initial{left:calc(100% - .55em);transform:translate(0,-50%)}
+.intro-logo.reveal-word .intro-letters{opacity:1;transform:translateX(0)}
+.intro-progress{width:min(190px,48vw);height:2px;background:#283329;margin-top:24px;overflow:hidden;border-radius:4px}
+.intro-progress span{display:block;width:0;height:100%;background:#46E093;animation:progressFill 2.05s .2s ease forwards}
+@keyframes progressFill{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.intro-screen{display:none}.intro-initial,.intro-letters{transition:none}}
+.lang-backdrop{position:fixed;inset:0;z-index:39;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}
+.lang-backdrop.open{display:flex}
+.lang-modal{width:min(430px,100%);max-height:min(78vh,650px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 25px 80px #0005;animation:enter .22s ease both}
+.lang-option{width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 14px;margin-top:8px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);text-align:start}
+.lang-option.selected{border-color:#46E093;background:color-mix(in srgb,#46E093 9%,var(--panel))}
+.lang-option:active{transform:scale(.985)}
+.lang-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lang-trigger{max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){.intro-screen{display:none}.intro-initial,.intro-letters{transition:none}}
+
+/* RTL-safe settings drawer and controls */
+html[dir="rtl"] .drawer{left:auto;right:0;transform:translateX(105%);border-right:0;border-left:1px solid var(--line);box-shadow:-18px 0 55px rgba(0,0,0,.22)}
+html[dir="rtl"] .drawer.open{transform:translateX(0)}
+html[dir="rtl"] .switch:after{left:auto;right:3px}
+html[dir="rtl"] .switch.on:after{transform:translateX(-21px)}
+.setting-row>*{min-width:0}
+.language-select{flex:0 1 145px;width:auto;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis}
+body.light .drawer{box-shadow:18px 0 48px rgba(20,45,30,.16)}
+html[dir="rtl"] body.light .drawer{box-shadow:-18px 0 48px rgba(20,45,30,.16)}
+/* Intro wordmark: NETR and the travelling A form one centered NETRA logo. */
+.intro-logo{width:min(4.8em,90vw);height:1.55em;flex:0 0 auto;justify-content:center;overflow:visible;font-size:clamp(50px,11vw,76px);letter-spacing:.13em}
+.intro-letters{position:absolute;left:50%;top:50%;display:block;width:max-content;text-align:center;letter-spacing:.13em;line-height:1;transform:translate(-62%,-50%)}
+.intro-initial{left:50%;top:50%;transform:translate(-50%,-50%)}
+.intro-logo.move-a .intro-initial{left:calc(50% + 1.72em);transform:translate(-50%,-50%)}
+@media(max-width:390px){.drawer{padding:20px 16px}.setting-row{padding:12px 10px;gap:8px}.setting-left{gap:8px}.setting-icon{flex:0 0 36px}}
+
+/* V12 intro alignment: calculate the exact final A position from rendered text metrics. */
+.intro-logo{width:100%;max-width:100vw;height:1.55em;justify-content:center;overflow:visible;}
+.intro-letters{position:absolute;left:50%;top:50%;width:max-content;white-space:nowrap;letter-spacing:.13em;line-height:1;transform:translate(-50%,-50%);transition:opacity .5s ease;}
+.intro-logo.reveal-word .intro-letters{transform:translate(-50%,-50%);}
+.intro-initial{left:50%;top:50%;transform:translate(-50%,-50%);transition:left .85s cubic-bezier(.2,.8,.2,1),transform .85s cubic-bezier(.2,.8,.2,1);}
+.intro-logo.move-a .intro-initial{transform:translate(-50%,-50%);}
+.intro-logo.reveal-word .intro-initial{transform:translateY(-50%);}
+@media(max-width:390px){.intro-logo{font-size:clamp(46px,10.5vw,62px)}}
+
+/* NETRA interaction system: no browser-blue tap, focus, or selection states anywhere. */
+:where(button,a,input,select,textarea,[role="button"],.setting-row){-webkit-tap-highlight-color:transparent;accent-color:var(--green)}
+:where(button,a,[role="button"],input,select,textarea):focus{outline:none}
+:where(button,a,[role="button"],input,select,textarea):focus-visible{outline:2px solid var(--green)!important;outline-offset:3px;box-shadow:0 0 0 3px rgba(70,224,147,.14)!important}
+:where(button,a,[role="button"]):active{ -webkit-tap-highlight-color:transparent }
+::selection{background:rgba(70,224,147,.28);color:var(--text)}
+.menu-item{font:inherit;text-align:start;color:var(--text);text-decoration:none;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;flex:0 0 auto}
+.menu-item:hover{border-color:var(--green);transform:translateX(2px)}
+/* Keep the Telegram link visually identical to the other quick-access rows. */
+#telegramItem{background:#414844!important;color:var(--text)!important;border-color:#59635D!important;-webkit-appearance:none;appearance:none}
+#telegramItem:visited{color:var(--text)!important}
+#telegramItem:hover,#telegramItem:active,#telegramItem:focus{background:#414844!important;color:var(--text)!important}
+#telegramItem:hover{border-color:var(--green)!important}
+.menu-arrow{color:var(--green);font-size:20px;line-height:1}
+.drawer{overflow-y:auto;overscroll-behavior:contain}
+.drawer-note{padding-top:8px}
+
+
+
+/* NETRA v20 refinement: consistent settings icons, polished themes and RTL-safe controls. */
+.setting-row{min-height:64px;border-radius:17px;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+.setting-row.menu-item:hover{background:color-mix(in srgb,var(--green) 7%,var(--panel2));box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.setting-icon{flex:0 0 38px;width:38px;height:38px;border-radius:13px;font-size:18px;line-height:1;display:grid;place-items:center;background:linear-gradient(145deg,color-mix(in srgb,var(--green) 13%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--green) 20%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 9px rgba(0,0,0,.08)}
+.setting-left{gap:12px}.menu-arrow{flex:0 0 auto;display:grid;place-items:center;width:25px;height:25px;border-radius:9px;background:color-mix(in srgb,var(--green) 10%,var(--panel));font-weight:800}
+.theme-row{margin-bottom:1px}.theme-row .setting-icon{font-size:17px}
+.switch{cursor:pointer;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+.switch:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+html[dir="rtl"] .menu-item:hover{transform:translateX(-2px)}
+html[dir="rtl"] .menu-arrow{transform:scaleX(-1)}
+body.light #telegramItem,html.light #telegramItem{background:#F3FAF6!important;color:#17231C!important;border-color:#DFEBE3!important}
+body.light #telegramItem:hover,html.light #telegramItem:hover{background:#EAFBF2!important;border-color:#46E093!important}
+body.light .setting-icon,html.light .setting-icon{background:linear-gradient(145deg,#F0FBF5,#FFFFFF)!important;color:#168B59!important;border-color:#DDEDE3!important;box-shadow:0 4px 12px rgba(24,70,43,.07)!important}
+body.light .menu-arrow,html.light .menu-arrow{background:#EAFBF2;color:#168B59}
+body.light .setting-row,html.light .setting-row{box-shadow:0 7px 20px rgba(24,55,36,.055),inset 0 1px 0 #fff!important}
+body.light .setting-row.menu-item:hover,html.light .setting-row.menu-item:hover{background:#F6FCF8!important;border-color:#CDEBDD!important}
+@media(max-width:390px){.setting-row{min-height:60px}.setting-icon{width:36px;height:36px;flex-basis:36px}.setting-left{gap:9px}}
+
+
+
+/* NETRA v24 — single consolidated light theme; reduced paint/compositing cost. */
+body.light{
+  color-scheme:light;
+  --bg:#fff;--panel:#fff;--panel2:#fff;--text:#17231c;--muted:#68756d;
+  --line:#e5ebe7;--shadow:0 2px 8px rgba(24,45,32,.035);
+  background:#fff;color:#17231c;
+}
+body.light :where(.wrap,main,.view,.hero,.section-head,.admin-top){background:transparent;color:#17231c}
+body.light :where(.topbar,.card,.setting-row,.setting-icon,.iconbtn,.btn:not(.primary),.smallbtn,.admin-row,.lang-modal,.lang-option,.bottom-nav,.drawer,.empty){
+  background:#fff;color:#17231c;border-color:#e5ebe7;
+  box-shadow:0 2px 8px rgba(24,45,32,.035);
+}
+body.light .card{box-shadow:0 2px 9px rgba(24,45,32,.04)}
+body.light .setting-row{box-shadow:0 1px 5px rgba(24,45,32,.025)}
+body.light .setting-row.menu-item:hover{box-shadow:none;transform:none}
+body.light .setting-icon{box-shadow:none;background:#f7faf8}
+body.light .bottom-nav{background:#fff;box-shadow:0 3px 12px rgba(24,45,32,.065);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.light .drawer{box-shadow:4px 0 16px rgba(24,45,32,.075)}
+html[dir="rtl"] body.light .drawer{box-shadow:-4px 0 16px rgba(24,45,32,.075)}
+body.light .lang-modal{box-shadow:0 8px 24px rgba(24,45,32,.09);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.light .toast{background:#fff;color:#17231c;border-color:#e5ebe7;box-shadow:0 4px 14px rgba(24,45,32,.08)}
+body.light :where(h1,h2,h3,h4,.stat,.proxy-title,.page-title,.section-head h2,.drawer-head,.setting-left){color:#17231c}
+body.light :where(p,.content,.muted,.stat-label,.proxy-meta,.drawer-note,.drawer-label,.empty){color:#68756d}
+body.light :where(.eyebrow,.brand b,.hero h1 span,.status){color:#218b5a}
+body.light .nav-btn{color:#68756d}
+body.light .nav-btn.active{background:#eafbf2;color:#168b59;box-shadow:none}
+body.light .btn.primary,body.light .connect{background:#46e093;color:#082317;border-color:#46e093;box-shadow:none}
+body.light :where(input,select,textarea,.search,.language-select){background:#fff;color:#17231c;border-color:#dce6df;box-shadow:none}
+body.light .switch{background:#d6ded9;box-shadow:none}
+body.light .switch.on{background:#46e093}
+body.light .drawer-backdrop,body.light .lang-backdrop{background:rgba(15,25,19,.28)}
+body.light .dot{box-shadow:0 0 5px rgba(47,203,125,.22)}
+body.light .intro-screen{background:#ffffff;color:#101a14}
+body.light .intro-letters{color:#101a14}
+body.light .intro-initial{color:#168b59}
+
+
+.proxy-actions{display:flex;align-items:center;gap:10px}.favorite-toggle{font-size:22px;color:var(--muted);border:1px solid var(--border);background:transparent;width:40px;height:40px;border-radius:12px;cursor:pointer}.favorite-toggle.is-favorite{color:#e5a900;background:#e5a90018;border-color:#e5a90055}.proxy-list{display:grid;gap:12px}
+.legal-copy{line-height:1.9}.legal-copy h2{font-size:1.05rem;margin:18px 0 6px}.legal-copy h2:first-child{margin-top:0}.legal-copy p{color:var(--muted);margin:0 0 12px}.legal-copy .muted{font-size:.88rem;margin-top:18px}
+
+/* NETRA v27 — softer, borderless bubble-style drawer rows. */
+.drawer .setting-row{min-height:62px;padding:12px 14px;border:0!important;border-radius:22px;background:color-mix(in srgb,var(--panel2) 94%,var(--green) 6%);box-shadow:none!important}
+.drawer .setting-left{font-size:14px;font-weight:700;gap:11px}
+.drawer .setting-icon{width:39px;height:39px;flex:0 0 39px;border:0!important;border-radius:50%;background:color-mix(in srgb,var(--green) 11%,var(--panel2))!important;box-shadow:none!important;font-size:18px}
+.drawer .menu-arrow{width:28px;height:28px;border:0!important;border-radius:50%;background:color-mix(in srgb,var(--green) 10%,var(--panel2));box-shadow:none!important;font-size:18px}
+.drawer .menu-item:hover,.drawer .setting-row.menu-item:hover{border:0!important;background:color-mix(in srgb,var(--green) 10%,var(--panel2))!important;box-shadow:none!important;transform:none}
+.drawer #telegramItem,.drawer #telegramItem:hover,.drawer #telegramItem:active,.drawer #telegramItem:focus{border:0!important;background:color-mix(in srgb,var(--panel2) 94%,var(--green) 6%)!important;color:var(--text)!important;box-shadow:none!important}
+body.light .drawer .setting-row{background:#f6faf7!important;border:0!important;box-shadow:none!important}
+body.light .drawer .setting-icon,body.light .drawer .menu-arrow{background:#eaf6ef!important;color:#168b59!important;border:0!important;box-shadow:none!important}
+body.light .drawer .menu-item:hover,body.light .drawer .setting-row.menu-item:hover{background:#edf8f1!important;border:0!important;box-shadow:none!important}
+@media(max-width:390px){.drawer .setting-row{min-height:59px;padding:11px 12px}.drawer .setting-left{font-size:13.5px;gap:9px}.drawer .setting-icon{width:37px;height:37px;flex-basis:37px}}
+
+
+/* NETRA v28 — synchronize day/night colors across every surface. */
+:root{color-scheme:dark}
+body.light{color-scheme:light}
+body,body :where(header,main,footer,section,article,nav,aside,div,button,a,input,select,textarea,h1,h2,h3,h4,p,span,label,small,strong,i,svg){
+  transition-property:background-color,color,border-color,box-shadow,fill,stroke;
+  transition-duration:160ms;
+  transition-timing-function:ease;
+}
+/* Keep overlays and brand intro immediate; their own motion remains unchanged. */
+.intro-screen,.intro-logo,.intro-letters,.intro-initial,.intro-progress,.intro-progress span,.drawer,.drawer-backdrop,.lang-backdrop,.lang-modal,.toast{transition-property:opacity,visibility,transform,background-color,color,border-color,box-shadow;}
+@media(prefers-reduced-motion:reduce){body,body *{transition-duration:.01ms!important}}
+
+
+/* NETRA v30: restore the original v19 intro animation and add restrained interface motion. */
+.intro-screen{position:fixed;inset:0;z-index:100;background:#080F0B;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+.intro-screen.done{opacity:0;visibility:hidden;pointer-events:none}
+.intro-logo{position:relative;width:min(360px,88vw);height:104px;display:flex;align-items:center;justify-content:flex-start;font-size:clamp(50px,11vw,76px);font-weight:950;letter-spacing:.13em;color:#F5F8F5}
+.intro-letters{opacity:0;transform:translateX(-12px);white-space:nowrap;color:#F5F8F5;transition:opacity .5s ease,transform .5s ease}
+.intro-initial{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#46E093;line-height:1;transition:left .85s cubic-bezier(.2,.8,.2,1),transform .85s cubic-bezier(.2,.8,.2,1)}
+.intro-logo.move-a .intro-initial{left:calc(100% - .55em);transform:translate(0,-50%)}
+.intro-logo.reveal-word .intro-letters{opacity:1;transform:translateX(0)}
+.intro-progress{width:min(190px,48vw);height:2px;background:#283329;margin-top:24px;overflow:hidden;border-radius:4px}
+.intro-progress span{display:block;width:0;height:100%;background:#46E093;animation:progressFill 2.05s .2s ease forwards}
+@keyframes progressFill{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.intro-screen{display:none}.intro-initial,.intro-letters{transition:none}}
+@media(prefers-reduced-motion:reduce){.intro-screen{display:none}.intro-initial,.intro-letters{transition:none}}
+.intro-logo{width:min(4.8em,90vw);height:1.55em;flex:0 0 auto;justify-content:center;overflow:visible;font-size:clamp(50px,11vw,76px);letter-spacing:.13em}
+.intro-letters{position:absolute;left:50%;top:50%;display:block;width:max-content;text-align:center;letter-spacing:.13em;line-height:1;transform:translate(-62%,-50%)}
+.intro-initial{left:50%;top:50%;transform:translate(-50%,-50%)}
+.intro-logo.move-a .intro-initial{left:calc(50% + 1.72em);transform:translate(-50%,-50%)}
+body.light .intro-screen { background: #ffffff !important; color: #101a14 !important; }
+body.light .intro-letters { color: #101a14 !important; }
+body.light .intro-initial { color: #168b59 !important; }
+body.light .intro-progress { background: #e2eee6 !important; }
+body.light .intro-progress span { background: #168b59 !important; }
+.intro-logo{width:100%;max-width:100vw;height:1.55em;justify-content:center;overflow:visible;}
+.intro-letters{position:absolute;left:50%;top:50%;width:max-content;white-space:nowrap;letter-spacing:.13em;line-height:1;transform:translate(-50%,-50%);transition:opacity .5s ease;}
+.intro-logo.reveal-word .intro-letters{transform:translate(-50%,-50%);}
+.intro-initial{left:50%;top:50%;transform:translate(-50%,-50%);transition:left .85s cubic-bezier(.2,.8,.2,1),transform .85s cubic-bezier(.2,.8,.2,1);}
+.intro-logo.move-a .intro-initial{transform:translate(-50%,-50%);}
+.intro-logo.reveal-word .intro-initial{transform:translateY(-50%);}
+@media(max-width:390px){.intro-logo{font-size:clamp(46px,10.5vw,62px)}}
+html.light .intro-screen { background:#ffffff !important; color:#101a14 !important; }
+html.light .intro-letters { color: #101a14 !important; }
+html.light .intro-initial { color: #168b59 !important; }
+html.light .intro-progress { background:#e2eee6 !important; }
+html.light .intro-progress span { background:#168b59 !important; }
+
+@keyframes netraCardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes netraSoftPulse{0%,100%{box-shadow:0 0 0 0 rgba(70,224,147,0)}50%{box-shadow:0 0 0 5px rgba(70,224,147,.10)}}
+@keyframes netraPop{0%{transform:scale(.94)}65%{transform:scale(1.035)}100%{transform:scale(1)}}
+.card{animation:netraCardIn .48s cubic-bezier(.2,.75,.25,1) both}
+.proxy-list .card:nth-child(2){animation-delay:.06s}
+.proxy-list .card:nth-child(3){animation-delay:.12s}
+.proxy-list .card:nth-child(4){animation-delay:.18s}
+.proxy-list .card:nth-child(n+5){animation-delay:.22s}
+.btn,.connect,.iconbtn,.smallbtn,.favorite-toggle,.nav-btn,.setting-row{transition:transform .22s cubic-bezier(.2,.8,.2,1),background-color .2s ease,color .2s ease,box-shadow .22s ease}
+.btn:active,.connect:active,.iconbtn:active,.smallbtn:active,.favorite-toggle:active{transform:scale(.96)}
+.btn:hover,.connect:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(70,224,147,.14)}
+.proxy .connect{animation:netraSoftPulse 3.2s ease-in-out infinite}
+.favorite-toggle.is-favorite{animation:netraPop .28s ease both}
+.nav-btn.active{animation:netraPop .24s ease both}
+.drawer.open .setting-row{animation:netraCardIn .3s ease both}
+.drawer.open .setting-row:nth-of-type(2){animation-delay:.035s}
+.drawer.open .setting-row:nth-of-type(3){animation-delay:.07s}
+.drawer.open .setting-row:nth-of-type(4){animation-delay:.105s}
+@media(prefers-reduced-motion:reduce){.card,.proxy .connect,.favorite-toggle.is-favorite,.nav-btn.active,.drawer.open .setting-row{animation:none!important}.btn,.connect,.iconbtn,.smallbtn,.favorite-toggle,.nav-btn,.setting-row{transition:none!important}}
+
+
+.site-footer{margin:8px 0 112px;padding:26px 0 18px;border-top:1px solid var(--line);color:var(--muted)}
+.footer-topline{width:54px;height:2px;background:var(--green);border-radius:8px;margin:0 auto 18px;box-shadow:0 0 14px color-mix(in srgb,var(--green) 35%,transparent)}
+.footer-brand{text-align:center;color:var(--text);font-size:25px;font-weight:900;letter-spacing:.2em}.footer-brand span{color:var(--green)}
+.footer-tagline{text-align:center;font-size:10px;letter-spacing:.13em;margin-top:5px;color:var(--green)}
+.footer-description{text-align:center;font-size:13px;margin:12px auto 22px;max-width:440px;line-height:1.9}
+.footer-columns{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:520px;margin:0 auto 20px}
+.footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.footer-column h3{font-size:12px;color:var(--text);margin:0 0 3px}.footer-column button,.footer-column a{border:0;background:none;padding:0;color:var(--muted);font:inherit;font-size:12px;text-decoration:none;cursor:pointer;transition:color .2s}.footer-column button:hover,.footer-column a:hover{color:var(--green)}
+.footer-notice{max-width:650px;margin:0 auto 18px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;font-size:11px;line-height:1.9;text-align:center}
+.footer-bottom{border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;letter-spacing:.02em}
+body.light .site-footer{color:#64736a}body.light .footer-column h3{color:#26372d}body.light .footer-notice{border-color:#dfe8e1}
+@media(max-width:520px){.footer-bottom{justify-content:center;text-align:center;flex-direction:column;gap:6px}.footer-columns{max-width:390px;padding:0 8px}}
+
+/* NETRA v32: soft floating brand bubble, clean footer links and adaptive mobile dock. */
+.topbar{position:relative;z-index:5;border-bottom:0;padding:10px 0;height:auto;min-height:76px}
+.topbar .brand{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 19px;border:1px solid color-mix(in srgb,var(--green) 28%,var(--line));border-radius:999px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 88%,var(--green) 12%),var(--panel));box-shadow:0 7px 24px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.07),0 0 20px color-mix(in srgb,var(--green) 10%,transparent);animation:netraBubble 4.8s ease-in-out infinite;transform-origin:center}
+.topbar .brand span{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--green) 55%,transparent))}
+@keyframes netraBubble{0%,100%{transform:translateY(0);box-shadow:0 7px 24px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.07),0 0 16px color-mix(in srgb,var(--green) 8%,transparent)}50%{transform:translateY(-3px);box-shadow:0 11px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.1),0 0 24px color-mix(in srgb,var(--green) 17%,transparent)}}
+.topbar .iconbtn{border-radius:50%;width:48px;height:48px;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.site-footer{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+.site-footer .footer-column button,.site-footer .footer-column a{display:inline-flex!important;align-items:center!important;min-height:0!important;padding:3px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font:inherit!important;font-size:12px!important;text-align:start!important;line-height:1.8!important}
+.site-footer .footer-column button:hover,.site-footer .footer-column a:hover{color:var(--green)!important;transform:translateX(3px)}
+.bottom-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:max-content;max-width:calc(100vw - 24px);justify-content:center;gap:clamp(2px,1vw,7px);padding:7px;z-index:60;border-radius:999px;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.08)}
+.bottom-nav .nav-btn{min-width:clamp(76px,25vw,112px);padding:11px clamp(8px,2.4vw,16px);border-radius:999px;white-space:nowrap}
+.bottom-nav .nav-btn.active{background:color-mix(in srgb,var(--green) 13%,var(--panel2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 12%,transparent)}
+@media(max-width:390px){.bottom-nav{max-width:calc(100vw - 18px);padding:6px}.bottom-nav .nav-btn{min-width:0;flex:1;padding:10px 9px;font-size:12px}.bottom-nav .nav-icon{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.topbar .brand{animation:none}}
+
+/* NETRA v33 — definitive mobile polish */
+.topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:14px 0 18px!important;min-height:82px!important}
+.topbar .brand{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:11px 22px!important;min-height:52px!important;border-radius:999px!important;border:1px solid rgba(70,224,147,.34)!important;background:linear-gradient(145deg,rgba(70,224,147,.13),rgba(17,26,21,.88) 65%)!important;color:var(--text)!important;box-shadow:0 8px 26px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.10),0 0 22px rgba(70,224,147,.10)!important;letter-spacing:.16em!important;animation:netraBrandFloat 4.2s ease-in-out infinite!important}
+.topbar .brand span{color:var(--green)!important;text-shadow:0 0 12px rgba(70,224,147,.55)!important}
+@keyframes netraBrandFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.site-footer{position:relative!important;margin:34px 0 0!important;padding:30px 18px calc(155px + env(safe-area-inset-bottom))!important;border:1px solid var(--line)!important;border-bottom:0!important;border-radius:28px 28px 0 0!important;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,var(--green) 8%),var(--bg))!important;color:var(--muted)!important;overflow:hidden!important}
+.site-footer:before{content:"";position:absolute;top:0;left:18%;right:18%;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.8}
+.footer-topline{display:none!important}
+.footer-brand{font-size:30px!important;font-weight:900!important;letter-spacing:.22em!important;text-align:center!important;color:var(--text)!important}
+.footer-tagline{font-size:10px!important;letter-spacing:.18em!important;margin:7px 0 0!important;text-align:center!important;color:var(--green)!important}
+.footer-description{font-size:13px!important;line-height:2!important;margin:16px auto 26px!important;max-width:420px!important;text-align:center!important;color:var(--muted)!important}
+.footer-columns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;max-width:460px!important;margin:0 auto 22px!important;padding:0!important}
+.footer-column{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:15px!important;border:1px solid var(--line)!important;border-radius:19px!important;background:color-mix(in srgb,var(--panel) 88%,transparent)!important;min-width:0!important}
+.footer-column h3{font-size:12px!important;font-weight:850!important;color:var(--green)!important;margin:0 0 4px!important}
+.site-footer .footer-column button,.site-footer .footer-column a{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-height:34px!important;padding:5px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font-family:inherit!important;font-size:12px!important;font-weight:500!important;text-align:start!important;text-decoration:none!important;line-height:1.8!important;appearance:none!important;-webkit-appearance:none!important}
+.site-footer .footer-column button:active,.site-footer .footer-column a:active{color:var(--green)!important;transform:translateX(-2px)!important}
+.footer-notice{max-width:460px!important;margin:0 auto 20px!important;padding:13px 15px!important;border:1px solid var(--line)!important;border-radius:17px!important;background:color-mix(in srgb,var(--panel) 82%,transparent)!important;font-size:11px!important;line-height:2!important;text-align:center!important}
+.footer-bottom{max-width:460px!important;margin:auto!important;border-top:1px solid var(--line)!important;padding-top:16px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;text-align:center!important;font-size:10px!important;letter-spacing:.02em!important}
+.bottom-nav{position:fixed!important;display:flex!important;left:50%!important;right:auto!important;bottom:calc(13px + env(safe-area-inset-bottom))!important;top:auto!important;transform:translate3d(-50%,0,0)!important;width:min(440px,calc(100vw - 28px))!important;max-width:none!important;min-height:66px!important;box-sizing:border-box!important;align-items:center!important;justify-content:space-around!important;gap:5px!important;padding:7px!important;margin:0!important;z-index:999!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:999px!important;background:rgba(12,20,16,.78)!important;backdrop-filter:blur(24px) saturate(1.5)!important;-webkit-backdrop-filter:blur(24px) saturate(1.5)!important;box-shadow:0 14px 38px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.10),0 0 24px rgba(70,224,147,.07)!important}
+.bottom-nav .nav-btn{display:flex!important;flex:1 1 0!important;min-width:0!important;min-height:50px!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:9px 8px!important;margin:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#aab8af!important;font-size:13px!important;font-weight:750!important;white-space:nowrap!important;box-shadow:none!important}
+.bottom-nav .nav-btn.active{background:rgba(70,224,147,.13)!important;color:#55e69a!important;box-shadow:inset 0 0 0 1px rgba(70,224,147,.13)!important}
+.bottom-nav .nav-icon{font-size:18px!important;line-height:1!important}
+body.light .site-footer{background:linear-gradient(180deg,#f3faf5,#fff)!important;color:#53645a!important}
+body.light .footer-column{background:rgba(255,255,255,.78)!important}
+body.light .bottom-nav{background:rgba(255,255,255,.88)!important;border-color:rgba(25,60,39,.12)!important;box-shadow:0 12px 32px rgba(20,45,30,.16),inset 0 1px 0 rgba(255,255,255,.9)!important}
+body.light .bottom-nav .nav-btn{color:#65756b!important}
+body.light .bottom-nav .nav-btn.active{color:#14884e!important;background:rgba(35,180,105,.12)!important}
+@media(max-width:390px){.site-footer{padding-left:14px!important;padding-right:14px!important}.footer-columns{gap:9px!important}.footer-column{padding:12px!important}.bottom-nav .nav-btn{font-size:12px!important;gap:5px!important}}
+@media(prefers-reduced-motion:reduce){.topbar .brand{animation:none!important}}
+
+
+/* v34: reveal the floating navigation after the intro has finished */
+.bottom-nav{opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(-50%,18px,0)!important;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1),visibility .55s ease!important}
+body.nav-ready .bottom-nav{opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(-50%,0,0)!important}
+@media(prefers-reduced-motion:reduce){.bottom-nav{transition:none!important}}
+
+html,body{touch-action:pan-y}
+
+
+/* NETRA v38 — one connected floating header bubble with soft top/bottom smoke. */
+.topbar{
+  position:relative!important;isolation:isolate!important;
+  width:100%!important;min-height:86px!important;height:auto!important;
+  margin:12px auto 22px!important;padding:9px 11px 9px 22px!important;
+  border:1px solid rgba(115,145,126,.19)!important;border-radius:999px!important;
+  background:linear-gradient(112deg,rgba(15,24,19,.94),rgba(8,14,10,.88) 58%,rgba(17,29,22,.94))!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.24),0 5px 15px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.075)!important;
+  animation:netraHeaderDrift 6.4s ease-in-out infinite!important;
+}
+/* Diffused smoke is deliberately blurred and graded, not a hard shadow. */
+.topbar:before,.topbar:after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;left:8%;right:8%;height:34px;
+  border-radius:50%;filter:blur(19px);opacity:.48;
+  background:radial-gradient(ellipse at 18% 55%,rgba(0,0,0,.72),transparent 58%),radial-gradient(ellipse at 78% 45%,rgba(0,0,0,.62),transparent 62%),linear-gradient(90deg,transparent,rgba(0,0,0,.34),transparent);
+}
+.topbar:before{top:-13px;transform:scaleX(.94)}
+.topbar:after{bottom:-15px;transform:scaleX(1.04);opacity:.58}
+.topbar .brand{
+  position:relative!important;z-index:1!important;display:inline-flex!important;align-items:center!important;
+  min-height:54px!important;padding:8px 13px!important;border:0!important;border-radius:999px!important;
+  background:transparent!important;box-shadow:none!important;animation:none!important;
+  color:var(--text)!important;letter-spacing:.18em!important;font-size:23px!important;
+}
+.topbar .brand span{color:var(--green)!important;text-shadow:0 0 13px rgba(70,224,147,.42)!important}
+.topbar .top-actions{position:relative!important;z-index:2!important;margin-inline-start:auto!important}
+.topbar .iconbtn.menu-trigger{
+  width:56px!important;height:56px!important;border:1px solid rgba(120,155,132,.13)!important;
+  border-radius:50%!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.015))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 13px rgba(0,0,0,.16)!important;
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s ease!important;
+}
+.topbar .iconbtn.menu-trigger:active{transform:scale(.92)!important}
+.topbar .hamburger{position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:22px;height:22px}
+.topbar .hamburger:before{content:"";position:absolute;width:2px;height:22px;border-radius:9px;background:linear-gradient(180deg,transparent,rgba(70,224,147,.42),transparent);opacity:.55}
+.topbar .hamburger i{position:relative;z-index:1;width:6px!important;height:6px!important;border-radius:50%!important;background:var(--green)!important;box-shadow:0 0 9px rgba(70,224,147,.5)!important;animation:netraDotFloat 1.8s ease-in-out infinite!important}
+.topbar .hamburger i:nth-child(2){animation-delay:.2s!important}
+.topbar .hamburger i:nth-child(3){animation-delay:.4s!important}
+@keyframes netraHeaderDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes netraDotFloat{0%,100%{transform:translateX(0) scale(.92);opacity:.78}50%{transform:translateX(2px) scale(1.13);opacity:1}}
+body.light .topbar{background:linear-gradient(112deg,rgba(255,255,255,.97),rgba(246,251,248,.94) 58%,rgba(255,255,255,.97))!important;border-color:rgba(35,90,57,.12)!important;box-shadow:0 15px 34px rgba(0,0,0,.075),0 5px 14px rgba(0,0,0,.035),inset 0 1px 0 rgba(255,255,255,.95)!important}
+body.light .topbar:before,body.light .topbar:after{opacity:.22;background:radial-gradient(ellipse at 18% 55%,rgba(15,30,20,.36),transparent 60%),radial-gradient(ellipse at 78% 45%,rgba(15,30,20,.3),transparent 62%),linear-gradient(90deg,transparent,rgba(15,30,20,.14),transparent)}
+body.light .topbar .iconbtn.menu-trigger{background:linear-gradient(145deg,#fff,#f2f8f4)!important;border-color:rgba(35,90,57,.1)!important;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(20,50,32,.08)!important}
+@media(max-width:520px){.topbar{min-height:76px!important;margin:8px auto 18px!important;padding:7px 8px 7px 17px!important}.topbar .brand{font-size:21px!important;min-height:50px!important}.topbar .iconbtn.menu-trigger{width:52px!important;height:52px!important}}
+@media(prefers-reduced-motion:reduce){.topbar,.topbar .hamburger i{animation:none!important}}
+
+
+/* NETRA v39 — make the header motion visible and restore night-mode depth. */
+.topbar{
+  animation-name:netraHeaderDrift!important;
+  animation-duration:5.8s!important;
+  animation-timing-function:ease-in-out!important;
+  animation-iteration-count:infinite!important;
+  will-change:transform,filter;
+  box-shadow:
+    0 18px 42px rgba(0,0,0,.78),
+    0 7px 22px rgba(0,0,0,.62),
+    0 0 26px rgba(70,224,147,.19),
+    0 0 58px rgba(70,224,147,.085),
+    inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+.topbar:before,.topbar:after{
+  height:42px!important;
+  filter:blur(23px)!important;
+  opacity:.78!important;
+  background:
+    radial-gradient(ellipse at 18% 55%,rgba(0,0,0,.92),transparent 61%),
+    radial-gradient(ellipse at 78% 45%,rgba(0,0,0,.82),transparent 64%),
+    radial-gradient(ellipse at 50% 50%,rgba(70,224,147,.17),transparent 72%),
+    linear-gradient(90deg,transparent,rgba(0,0,0,.52),transparent)!important;
+}
+.topbar:before{top:-17px!important}
+.topbar:after{bottom:-19px!important;opacity:.72!important}
+.topbar .brand{
+  animation:netraBrandBreath 5.8s ease-in-out infinite!important;
+}
+.topbar .hamburger i{
+  animation:netraDotFloat 1.55s ease-in-out infinite!important;
+}
+@keyframes netraBrandBreath{
+  0%,100%{transform:translateY(0);filter:drop-shadow(0 0 0 rgba(70,224,147,0))}
+  50%{transform:translateY(-2px);filter:drop-shadow(0 0 8px rgba(70,224,147,.24))}
+}
+body.light .topbar{
+  box-shadow:
+    0 15px 34px rgba(18,38,25,.15),
+    0 5px 16px rgba(18,38,25,.08),
+    0 0 22px rgba(70,170,112,.10),
+    inset 0 1px 0 rgba(255,255,255,.96)!important;
+}
+body.light .topbar:before,body.light .topbar:after{
+  opacity:.42!important;
+  background:
+    radial-gradient(ellipse at 18% 55%,rgba(15,30,20,.48),transparent 61%),
+    radial-gradient(ellipse at 78% 45%,rgba(15,30,20,.40),transparent 64%),
+    radial-gradient(ellipse at 50% 50%,rgba(70,170,112,.13),transparent 72%),
+    linear-gradient(90deg,transparent,rgba(15,30,20,.2),transparent)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .topbar{animation-duration:8s!important}
+  .topbar .brand{animation-duration:8s!important}
+  .topbar .hamburger i{animation-duration:2.4s!important}
+}
+
+
+/* NETRA v40 — floating sticky header: stays visible while scrolling, with a clear gap. */
+.topbar{
+  position:sticky!important;
+  top:calc(10px + env(safe-area-inset-top))!important;
+  z-index:70!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:10px auto 24px!important;
+  padding:8px 14px!important;
+  min-height:76px!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  border-radius:28px!important;
+  background:rgba(10,18,14,.80)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.45)!important;
+  backdrop-filter:blur(24px) saturate(1.45)!important;
+  isolation:isolate!important;
+}
+body.light .topbar{
+  background:rgba(250,253,251,.84)!important;
+  border-color:rgba(35,90,57,.15)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.35)!important;
+  backdrop-filter:blur(24px) saturate(1.35)!important;
+}
+.topbar:before,.topbar:after{pointer-events:none!important;z-index:-1!important}
+.topbar .brand,.topbar .top-actions{position:relative!important;z-index:2!important}
+@media(max-width:520px){
+  .topbar{top:calc(7px + env(safe-area-inset-top))!important;margin:8px auto 22px!important;padding:7px 12px!important;border-radius:25px!important}
+}
+
+
+/* NETRA v41 — remove duplicate NETRA wordmark from the side drawer. */
+.drawer-head-spacer{flex:1;min-width:0;height:1px}
+
+
+/* NETRA v42 — custom monochrome/green sidebar icon system */
+.drawer .setting-icon{display:grid;place-items:center;background:#050907!important;color:#55e99b!important;border:1px solid rgba(75,230,145,.24)!important;box-shadow:inset 0 0 0 1px rgba(75,230,145,.06),0 4px 12px rgba(0,0,0,.18)!important}
+.drawer .setting-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.drawer .setting-icon svg .accent{stroke:#55e99b}
+body.light .drawer .setting-icon{background:#42df91!important;color:#07130c!important;border:1px solid #35c982!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 9px rgba(20,65,39,.10)!important}
+body.light .drawer .setting-icon svg .accent{stroke:#07130c}
+.drawer .setting-icon{transition:background .22s ease,color .22s ease,transform .22s ease}
+.drawer .menu-item:hover .setting-icon{transform:scale(1.06)}
+
+
+/* NETRA v48 — smoother dock exit/return when the drawer opens. */
+.bottom-nav{
+  transform:translate3d(-50%,0,0) scale(1)!important;
+  opacity:1!important;
+  filter:blur(0) saturate(1)!important;
+  transition:transform .48s cubic-bezier(.22,.75,.22,1),opacity .38s ease,filter .38s ease!important;
+  will-change:transform,opacity,filter;
+}
+body.drawer-open .bottom-nav{
+  transform:translate3d(-50%,calc(100% + 34px),0) scale(.94)!important;
+  opacity:0!important;
+  filter:blur(5px) saturate(.82)!important;
+  pointer-events:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .bottom-nav{transition:none!important}
+}
+
+</style>
+<style>
+/* NETRA v47 — collapse the floating bottom dock while the side drawer is open. */
+.bottom-nav{transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .24s ease,filter .24s ease!important;transform:translate3d(-50%,0,0)!important;opacity:1;pointer-events:auto;filter:blur(0)}
+body.drawer-open .bottom-nav{transform:translate3d(-50%,calc(100% + 30px),0)!important;opacity:0;pointer-events:none;filter:blur(4px)}
+@media(prefers-reduced-motion:reduce){.bottom-nav{transition:none!important}}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem("netra-theme")==="light")document.body.classList.add("light")}catch(e){}
+$$('[data-footer-view]').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.footerView);window.scrollTo({top:0,behavior:'smooth'})}));
+</script>
+<div class="intro-screen" id="introScreen" aria-label="NETRA intro animation">
+  <div class="intro-logo" id="introLogo">
+    <span class="intro-letters" id="introLetters">NETR</span>
+    <span class="intro-initial" id="introInitial">A</span>
+  </div>
+  <div class="intro-progress" aria-hidden="true"><span></span></div>
+</div>
+<div class="wrap">
+<header class="topbar">
+  <a class="brand" href="#" aria-label="NETRA home">NETR<span style="color:var(--green)">A</span></a>
+  <div class="top-actions">
+    <button class="iconbtn menu-trigger" id="menuOpen" aria-label="Open menu"><span class="hamburger"><i></i><i></i><i></i></span></button>
+  </div>
+</header>
+<main>
+<section class="view active" id="homeView">
+  <div class="hero">
+    <div class="eyebrow" data-i18n="eyebrow">TELEGRAM PROXY HUB</div>
+    <h1 data-i18n-html="heroTitle">Stay connected.<br><span>Stay NETRA.</span></h1>
+    <p data-i18n="heroText">A clean place to discover Telegram proxy links and follow network updates.</p>
+    <div class="actions"><a class="btn primary" href="https://t.me/METRA_0" target="_blank" rel="noopener" data-i18n="joinTelegram">Join Telegram ↗</a><button class="btn" id="openAdmin" data-i18n="adminAccess">Admin panel</button></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="stat" id="proxyCount">0</div><div class="stat-label" data-i18n="totalProxies">TOTAL PROXIES</div></div>
+    <div class="card"><div class="stat" id="activeCount">0</div><div class="stat-label" data-i18n="activeServers">ACTIVE SERVERS</div></div>
+    <div class="card"><div class="stat">24/7</div><div class="stat-label" data-i18n="community">COMMUNITY</div></div>
+  </div>
+  <div class="section-head"><div><div class="eyebrow" data-i18n="latest">LATEST</div><h2 data-i18n="proxyList">Proxy List</h2></div><span class="muted" id="lastUpdated">—</span></div>
+  <div class="proxy-list" id="proxyList"></div>
+</section>
+<section class="view" id="aboutView">
+  <div class="eyebrow" data-i18n="aboutEyebrow">WHO WE ARE</div><h1 class="page-title" data-i18n="aboutTitle">About NETRA</h1>
+  <p class="content" data-i18n="aboutText">NETRA is a Telegram proxy hub built around simple access, clear information and a clean experience. Our goal is to make finding and opening published proxy links straightforward, without unnecessary steps or clutter.</p>
+  <div class="grid" style="margin-top:24px">
+    <div class="card"><div class="eyebrow" data-i18n="ourFocus">OUR FOCUS</div><h2 data-i18n="simpleAccess">Simple access</h2><p class="muted" data-i18n="simpleAccessText">A clear list of proxy links, with a direct route to open each one in Telegram.</p></div>
+    <div class="card"><div class="eyebrow" data-i18n="ourApproach">OUR APPROACH</div><h2 data-i18n="clearExperience">Clear experience</h2><p class="muted" data-i18n="clearExperienceText">A lightweight interface, useful status labels and settings that stay the way you choose.</p></div>
+  </div>
+  <div class="section-head"><div><div class="eyebrow" data-i18n="whyNetra">THE IDEA</div><h2 data-i18n="builtForClarity">Built for clarity.</h2></div></div>
+  <p class="content" data-i18n="aboutMore">NETRA brings the proxy list, server overview and official announcements together in one place. We keep the experience focused: open the site, find what you need and continue in Telegram. Availability can change, so always check the status shown on the site and follow the official channel for the latest information.</p>
+  <div class="card" style="margin-top:24px"><div class="eyebrow">OFFICIAL CHANNEL</div><h2>@METRA_0</h2><p class="muted" data-i18n="followChannelText">Follow the official NETRA channel for announcements and newly published links.</p><a class="btn primary" href="https://t.me/METRA_0" target="_blank" rel="noopener" data-i18n="visitChannel">Visit channel ↗</a></div>
+</section>
+<section class="view" id="serversView">
+  <div class="eyebrow" data-i18n="networkOverview">NETWORK OVERVIEW</div><h1 class="page-title" data-i18n="serversTitle">Servers</h1>
+  <p class="content" data-i18n="serversText">Browse the proxy entries published by NETRA. Availability labels are managed by the site administrator.</p>
+  <div class="section-head"><h2 data-i18n="serverStatus">Server status</h2><span class="muted" id="serverSummary"></span></div>
+  <div class="proxy-list" id="serverList"></div>
+</section>
+<section class="view" id="shareView">
+  <div class="admin-top"><div><div class="eyebrow">NETRA / COMMUNITY</div><h1 class="page-title" data-i18n="sharePageTitle">Share NETRA</h1></div><button class="smallbtn" id="shareBack" data-i18n="backToHome">Back to Home</button></div>
+  <p class="content" data-i18n="sharePageText">Help others discover NETRA. Copy the website address or choose a platform below.</p>
+  <div class="card share-card">
+    <div class="share-brand-mark">N<span>A</span></div>
+    <div class="share-card-title">NETRA</div>
+    <div class="muted share-card-subtitle" data-i18n="shareTagline">A Better Way to Connect.</div>
+    <div class="share-url-row"><span id="shareUrlText" dir="ltr"></span><button class="btn primary" id="copyShareUrl" data-i18n="copyLink">Copy link</button></div>
+  </div>
+  <div class="share-options">
+    <a class="share-option" id="shareTelegram" target="_blank" rel="noopener"><span class="share-option-icon">↗</span><span data-i18n="shareTelegramLabel">Telegram</span></a>
+    <a class="share-option" id="shareWhatsApp" target="_blank" rel="noopener"><span class="share-option-icon">◉</span><span data-i18n="shareWhatsAppLabel">WhatsApp</span></a>
+    <a class="share-option" id="shareEmail" target="_blank" rel="noopener"><span class="share-option-icon">✉</span><span data-i18n="shareEmailLabel">Email</span></a>
+  </div>
+  <p class="muted share-footnote" data-i18n="shareFootnote">Choose a service to open its own sharing page. NETRA will not open your phone's system share menu.</p>
+</section>
+<section class="view" id="favoritesView"><div class="admin-top"><div><div class="eyebrow" data-i18n="favorites">Favorites</div><h1 class="page-title" data-i18n="favorites">Favorites</h1></div><button class="smallbtn" id="favoritesBack" data-i18n="backToHome">Back to Home</button></div><div id="favoritesList" class="proxy-list"></div></section>
+<section class="view" id="notificationsView"><div class="admin-top"><div><div class="eyebrow" data-i18n="quickAccess">QUICK ACCESS</div><h1 class="page-title" data-i18n="notifications">Notifications</h1></div><button class="smallbtn" id="notificationsBack" data-i18n="backToHome">Back to Home</button></div><div class="card" style="margin-bottom:14px"><h2 data-i18n="notificationSettings">Notification settings</h2><p class="muted" id="notificationPermissionText" data-i18n="notificationPermissionInfo">Allow browser notifications to receive announcements while NETRA is open.</p><button class="btn primary" id="enableNotifications" data-i18n="enableNotifications">Enable notifications</button></div><div class="card"><h2 data-i18n="latestAnnouncement">Latest announcement</h2><p id="notificationAnnouncement" class="content"></p></div></section>
+<section class="view" id="privacyView">
+  <div class="admin-top"><div><div class="eyebrow">NETRA / PRIVACY</div><h1 class="page-title" id="privacyTitle">حریم خصوصی</h1></div><button class="smallbtn legalBack">بازگشت</button></div>
+  <div class="card legal-copy" id="privacyContent"></div>
+</section>
+<section class="view" id="termsView">
+  <div class="admin-top"><div><div class="eyebrow">NETRA / TERMS</div><h1 class="page-title" id="termsTitle">قوانین و شرایط استفاده</h1></div><button class="smallbtn legalBack">بازگشت</button></div>
+  <div class="card legal-copy" id="termsContent"></div>
+</section>
+<section class="view" id="adminView">
+  <div class="admin-top"><div><div class="eyebrow" data-i18n="controlCenter">CONTROL CENTER</div><h1 class="page-title" data-i18n="adminTitle">Admin panel</h1></div><button class="smallbtn" id="adminBack" data-i18n="backToHome">Back to Home</button></div>
+  <p class="content" data-i18n="adminDemoNote">Demo admin panel: changes are saved in this browser only. Add real authentication and a backend before publishing publicly.</p>
+  <div class="card" style="margin-top:20px">
+    <h2 data-i18n="addProxy">Add a proxy</h2>
+    <div class="admin-form">
+      <input id="proxyName" placeholder="Proxy name" data-i18n-placeholder="proxyNamePlaceholder">
+      <input id="proxyUrl" placeholder="Telegram proxy URL (https://t.me/proxy...)" data-i18n-placeholder="proxyUrlPlaceholder">
+      <input id="proxyPing" type="number" min="1" max="9999" inputmode="numeric" placeholder="Ping in ms (optional)">
+      <select id="proxyStatus"><option value="active" data-i18n="active">Active</option><option value="inactive" data-i18n="inactive">Inactive</option></select>
+      <button class="btn primary" id="addProxy" data-i18n="addProxyButton">Add proxy</button>
+    </div>
+    <div class="admin-list" id="adminList"></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2 data-i18n="announcement">Announcement</h2>
+    <div class="admin-form"><textarea id="announcementText" class="full" placeholder="Write an announcement..." data-i18n-placeholder="announcementPlaceholder"></textarea><button class="btn primary full" id="saveAnnouncement" data-i18n="saveAnnouncement">Save announcement</button></div>
+    <p class="muted" id="announcementPreview"></p>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer" aria-label="NETRA footer">
+  <div class="footer-topline"></div>
+  <div class="footer-brand">NETR<span>A</span></div>
+  <div class="footer-tagline">A Better Way to Connect.</div>
+  <p class="footer-description">نترا؛ مرجع نمایش و دسترسی آسان به پروکسی‌های تلگرام.</p>
+  <div class="footer-columns">
+    <div class="footer-column"><h3>دسترسی سریع</h3>
+      <button type="button" data-footer-view="homeView">صفحه اصلی</button>
+      <button type="button" data-footer-view="serversView">سرورها</button>
+      <button type="button" data-footer-view="favoritesView">علاقه‌مندی‌ها</button>
+      <button type="button" data-footer-view="aboutView">درباره ما</button>
+    </div>
+    <div class="footer-column"><h3>اطلاعات</h3>
+      <button type="button" data-footer-view="privacyView">حریم خصوصی</button>
+      <button type="button" data-footer-view="termsView">قوانین و شرایط استفاده</button>
+      <a href="https://t.me/METRA_0" target="_blank" rel="noopener">ارتباط با ما ↗</a>
+    </div>
+  </div>
+  <p class="footer-notice">وضعیت و سرعت پروکسی‌ها ممکن است با توجه به شرایط شبکه تغییر کند. قبل از اتصال، اطلاعات هر سرور را بررسی کنید.</p>
+  <div class="footer-bottom"><span>© 2026 NETRA. All Rights Reserved.</span><span>Designed for a Better Connection.</span></div>
+</footer>
+</div>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="nav-btn active" data-view="homeView"><span class="nav-icon">⌂</span><span data-i18n="home">Home</span></button>
+  <button class="nav-btn" data-view="aboutView"><span class="nav-icon">ⓘ</span><span data-i18n="about">About</span></button>
+  <button class="nav-btn" data-view="serversView"><span class="nav-icon">▤</span><span data-i18n="servers">Servers</span></button>
+</nav>
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Settings menu">
+  <div class="drawer-head"><div class="drawer-head-spacer" aria-hidden="true"></div><button class="iconbtn" id="menuClose" aria-label="Close menu">×</button></div>
+  <div class="drawer-label" data-i18n="preferences">PREFERENCES</div>
+  <div class="setting-row theme-row">
+    <div class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><path class="accent" d="M7.5 10h.01M10 6.8h.01M15 7.5h.01M17.3 10.5h.01" stroke-width="2.8"/></svg></span><span data-i18n="appearance">Appearance</span></div>
+    <button class="switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Toggle light mode"></button>
+  </div>
+  <div class="setting-row">
+    <div class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.4 2.5 3.5 5.5 3.5 9s-1.1 6.5-3.5 9c-2.4-2.5-3.5-5.5-3.5-9S9.6 5.5 12 3Z"/></svg></span><span data-i18n="language">Language</span></div>
+    <button class="language-select lang-trigger" id="languageOpen" type="button">English⌄</button>
+  </div>
+  <div class="drawer-label" data-i18n="quickAccess">QUICK ACCESS</div>
+  <button class="setting-row menu-item" id="notificationsItem" type="button"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/><path class="accent" d="M19 4l1.5-1.5"/></svg></span><span data-i18n="notifications">Notifications</span></span><span class="menu-arrow">›</span></button>
+  <button class="setting-row menu-item" id="adminItem" type="button"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a5 5 0 0 0-6.7 6.7L3 18l3 3 4.3-4.3A5 5 0 0 0 17 10l-3 3-3-3 3-3Z"/><path class="accent" d="m15 4 5 5"/></svg></span><span data-i18n="adminMenu">Admin Panel</span></span><span class="menu-arrow">›</span></button>
+  <a class="setting-row menu-item" id="telegramItem" href="https://t.me/METRA_0" target="_blank" rel="noopener"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z"/><path d="m10.1 13.9 5-5"/></svg></span><span data-i18n="telegramChannel">Telegram Channel</span></span><span class="menu-arrow">↗</span></a>
+  <button class="setting-row menu-item" id="aboutItem" type="button"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path class="accent" d="M12 7.5h.01" stroke-width="3"/></svg></span><span data-i18n="aboutNetraMenu">About NETRA</span></span><span class="menu-arrow">›</span></button>
+  <button class="setting-row menu-item" id="helpItem" type="button"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.8c-1.1 1.1-1.9 1.3-1.9 3"/><path class="accent" d="M12 17.5h.01" stroke-width="3"/></svg></span><span data-i18n="helpCenter">Help Center</span></span><span class="menu-arrow">›</span></button>
+  <button class="setting-row menu-item" id="favoritesItem" type="button"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 3Z"/></svg></span><span data-i18n="favorites">Favorites</span></span><span class="menu-arrow">›</span></button>
+  <button class="setting-row menu-item" id="shareItem" type="button"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M5 13v7h14v-7"/><path class="accent" d="M8 17h8"/></svg></span><span data-i18n="shareNetra">Share NETRA</span></span><span class="menu-arrow">›</span></button>
+  <button class="setting-row menu-item" id="installItem" type="button"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.2"/><path d="M10 5h4M11 18.5h2"/><path class="accent" d="m9 10 3 3 3-3"/></svg></span><span data-i18n="installApp">Install App</span></span><span class="menu-arrow">›</span></button>
+  <button class="setting-row menu-item" id="privacyItem" type="button"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path class="accent" d="M12 14v3"/></svg></span><span data-i18n="privacy">Privacy</span></span><span class="menu-arrow">›</span></button>
+  <button class="setting-row menu-item" id="termsItem" type="button"><span class="setting-left"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h12v17H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M5 18a2 2 0 0 1 2-2h12M9 7h6M9 11h7"/><path class="accent" d="M9 14h4"/></svg></span><span id="termsMenuLabel">قوانین و شرایط</span></span><span class="menu-arrow">›</span></button>
+  <div class="drawer-note" data-i18n="drawerNote">Your preferences are saved on this device.</div>
+</aside>
+<div class="lang-backdrop" id="langBackdrop" role="dialog" aria-modal="true" aria-label="Choose site language">
+  <div class="lang-modal">
+    <div class="lang-title"><h2 style="margin:4px 0 12px" data-i18n="language">Language</h2><button class="iconbtn" id="languageClose" aria-label="Close language picker">×</button></div>
+    <p class="muted" style="margin:0 0 12px" data-i18n="chooseLanguage">Choose the language for NETRA</p>
+    <div id="languageOptions"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const translations={
+en:{eyebrow:"TELEGRAM PROXY HUB",heroTitle:'Stay connected.<br><span>Stay NETRA.</span>',heroText:"A clean place to discover Telegram proxy links and follow network updates.",joinTelegram:"Join Telegram ↗",adminAccess:"Admin panel",totalProxies:"TOTAL PROXIES",activeServers:"ACTIVE SERVERS",community:"COMMUNITY",latest:"LATEST",proxyList:"Proxy List",aboutEyebrow:"WHO WE ARE",aboutTitle:"About NETRA",aboutText:"NETRA is a Telegram proxy hub built around simple access, clear information and a clean experience. Our goal is to make finding and opening published proxy links straightforward, without unnecessary steps or clutter.",ourFocus:"OUR FOCUS",simpleAccess:"Simple access",simpleAccessText:"A clear list of proxy links, with a direct route to open each one in Telegram.",ourApproach:"OUR APPROACH",clearExperience:"Clear experience",clearExperienceText:"A lightweight interface, useful status labels and settings that stay the way you choose.",whyNetra:"THE IDEA",builtForClarity:"Built for clarity.",aboutMore:"NETRA brings the proxy list, server overview and official announcements together in one place. We keep the experience focused: open the site, find what you need and continue in Telegram. Availability can change, so always check the status shown on the site and follow the official channel for the latest information.",followChannelText:"Follow the official NETRA channel for announcements and newly published links.",visitChannel:"Visit channel ↗",networkOverview:"NETWORK OVERVIEW",serversTitle:"Servers",serversText:"Browse the proxy entries published by NETRA. Availability labels are managed by the site administrator.",serverStatus:"Server status",controlCenter:"CONTROL CENTER",adminTitle:"Admin panel",backToHome:"Back to Home",adminDemoNote:"Demo admin panel: changes are saved in this browser only. Add real authentication and a backend before publishing publicly.",addProxy:"Add a proxy",proxyNamePlaceholder:"Proxy name",proxyUrlPlaceholder:"Telegram proxy URL (https://t.me/proxy...)",active:"Active",inactive:"Inactive",addProxyButton:"Add proxy",announcement:"Announcement",announcementPlaceholder:"Write an announcement...",saveAnnouncement:"Save announcement",chooseLanguage:"Choose the language for NETRA",preferences:"PREFERENCES",appearance:"Appearance",language:"Language",drawerNote:"Your preferences are saved on this device.",quickAccess:"QUICK ACCESS",notifications:"Notifications",adminMenu:"Admin Panel",telegramChannel:"Telegram Channel",aboutNetraMenu:"About NETRA",helpCenter:"Help Center",favorites:"Favorites",shareNetra:"Share NETRA",installApp:"Install App",privacy:"Privacy",home:"Home",about:"About",servers:"Servers",connect:"Open in Telegram ↗",noProxies:"No proxies have been added yet.",saved:"Saved",added:"Proxy added",invalidLink:"Please enter a valid Telegram proxy link.",deleted:"Proxy deleted",remove:"Delete",announcementEmpty:"No announcement yet."},
+fa:{eyebrow:"مرکز پروکسی تلگرام",heroTitle:'همیشه متصل بمان.<br><span>با NETRA.</span>',heroText:"جایی ساده برای دسترسی به لینک‌های پروکسی تلگرام و دنبال‌کردن اطلاعیه‌ها.",joinTelegram:"ورود به تلگرام ↗",adminAccess:"پنل مدیریت",totalProxies:"تعداد کل پروکسی‌ها",activeServers:"سرورهای فعال",community:"جامعه نترا",latest:"آخرین موارد",proxyList:"فهرست پروکسی‌ها",aboutEyebrow:"درباره ما",aboutTitle:"درباره NETRA",aboutText:"NETRA یک مرکز پروکسی تلگرام با تمرکز بر دسترسی ساده، اطلاعات شفاف و تجربه‌ای مرتب است. هدف ما این است که پیدا کردن و باز کردن لینک‌های منتشرشده بدون مراحل اضافه و شلوغی انجام شود.",ourFocus:"تمرکز ما",simpleAccess:"دسترسی ساده",simpleAccessText:"فهرستی روشن از لینک‌های پروکسی با امکان باز کردن مستقیم هر لینک در تلگرام.",ourApproach:"روش ما",clearExperience:"تجربه‌ای شفاف",clearExperienceText:"رابطی سبک، وضعیت‌های کاربردی و تنظیماتی که مطابق انتخاب شما باقی می‌مانند.",whyNetra:"ایده اصلی",builtForClarity:"ساخته‌شده برای سادگی.",aboutMore:"NETRA فهرست پروکسی‌ها، نمای کلی سرورها و اطلاعیه‌های رسمی را در یک مکان جمع می‌کند. تجربه را ساده نگه می‌داریم: سایت را باز کنید، مورد دلخواه را پیدا کنید و در تلگرام ادامه دهید. وضعیت پروکسی‌ها ممکن است تغییر کند؛ پس وضعیت نمایش‌داده‌شده را بررسی کنید و برای تازه‌ترین اطلاعات کانال رسمی را دنبال کنید.",followChannelText:"برای اطلاعیه‌ها و لینک‌های تازه، کانال رسمی NETRA را دنبال کنید.",visitChannel:"مشاهده کانال ↗",networkOverview:"نمای کلی شبکه",serversTitle:"سرورها",serversText:"پروکسی‌های منتشرشده توسط NETRA را ببینید. وضعیت هر مورد توسط مدیر سایت تنظیم می‌شود.",serverStatus:"وضعیت سرورها",controlCenter:"مرکز کنترل",adminTitle:"پنل مدیریت",backToHome:"بازگشت به خانه",adminDemoNote:"پنل نمایشی است: تغییرات فقط در همین مرورگر ذخیره می‌شوند. پیش از انتشار عمومی، ورود امن و بک‌اند واقعی اضافه کنید.",addProxy:"افزودن پروکسی",proxyNamePlaceholder:"نام پروکسی",proxyUrlPlaceholder:"لینک پروکسی تلگرام (https://t.me/proxy...)",active:"فعال",inactive:"غیرفعال",addProxyButton:"افزودن پروکسی",announcement:"اطلاعیه",announcementPlaceholder:"متن اطلاعیه را بنویسید...",saveAnnouncement:"ذخیره اطلاعیه",chooseLanguage:"زبان موردنظر برای سایت NETRA را انتخاب کنید",preferences:"تنظیمات",appearance:"حالت نمایش",language:"زبان",drawerNote:"تنظیمات روی همین دستگاه ذخیره می‌شوند.",quickAccess:"دسترسی سریع",notifications:"اعلان‌ها",adminMenu:"پنل مدیریت",telegramChannel:"کانال تلگرام",aboutNetraMenu:"درباره NETRA",helpCenter:"مرکز راهنما",favorites:"علاقه‌مندی‌ها",shareNetra:"اشتراک‌گذاری NETRA",installApp:"نصب اپلیکیشن",privacy:"حریم خصوصی",home:"خانه",about:"درباره",servers:"سرورها",connect:"باز کردن در تلگرام ↗",noProxies:"هنوز پروکسی‌ای اضافه نشده است.",saved:"ذخیره شد",added:"پروکسی اضافه شد",invalidLink:"لطفاً یک لینک معتبر پروکسی تلگرام وارد کنید.",deleted:"پروکسی حذف شد",remove:"حذف",announcementEmpty:"هنوز اطلاعیه‌ای ثبت نشده است."},
+ar:{eyebrow:"مركز بروكسي تيليجرام",heroTitle:'ابقَ على اتصال.<br><span>مع NETRA.</span>',heroText:"مكان بسيط لاكتشاف روابط بروكسي تيليجرام ومتابعة التحديثات.",joinTelegram:"افتح تيليجرام ↗",adminAccess:"لوحة الإدارة",totalProxies:"إجمالي البروكسي",activeServers:"الخوادم النشطة",community:"المجتمع",latest:"الأحدث",proxyList:"قائمة البروكسي",aboutEyebrow:"من نحن",aboutTitle:"حول NETRA",aboutText:"NETRA مركز لبروكسي تيليجرام يركز على سهولة الوصول ووضوح المعلومات وتجربة نظيفة. تابع قناتنا الرسمية للإعلانات والروابط الجديدة.",visitChannel:"زيارة القناة ↗",networkOverview:"نظرة عامة على الشبكة",serversTitle:"الخوادم",serversText:"تصفح روابط البروكسي المنشورة بواسطة NETRA.",serverStatus:"حالة الخوادم",controlCenter:"مركز التحكم",adminTitle:"لوحة الإدارة",backToHome:"العودة للرئيسية",adminDemoNote:"هذه لوحة تجريبية؛ تُحفظ التغييرات في هذا المتصفح فقط.",addProxy:"إضافة بروكسي",proxyNamePlaceholder:"اسم البروكسي",proxyUrlPlaceholder:"رابط بروكسي تيليجرام",active:"نشط",inactive:"غير نشط",addProxyButton:"إضافة",announcement:"إعلان",announcementPlaceholder:"اكتب إعلاناً...",saveAnnouncement:"حفظ الإعلان",chooseLanguage:"اختر لغة موقع NETRA",preferences:"التفضيلات",appearance:"المظهر",language:"اللغة",drawerNote:"يتم حفظ تفضيلاتك على هذا الجهاز.",home:"الرئيسية",about:"حول",servers:"الخوادم",connect:"فتح في تيليجرام ↗",noProxies:"لا توجد روابط بعد.",saved:"تم الحفظ",added:"تمت الإضافة",invalidLink:"أدخل رابط بروكسي تيليجرام صالحاً.",deleted:"تم الحذف",remove:"حذف",announcementEmpty:"لا يوجد إعلان بعد."},
+de:{eyebrow:"TELEGRAM-PROXY-HUB",heroTitle:'Verbunden bleiben.<br><span>Mit NETRA.</span>',heroText:"Ein übersichtlicher Ort für Telegram-Proxy-Links und Netzwerkneuigkeiten.",joinTelegram:"Telegram öffnen ↗",adminAccess:"Adminbereich",totalProxies:"PROXYS INSGESAMT",activeServers:"AKTIVE SERVER",community:"COMMUNITY",latest:"NEUSTE",proxyList:"Proxy-Liste",aboutEyebrow:"ÜBER UNS",aboutTitle:"Über NETRA",aboutText:"NETRA ist ein Telegram-Proxy-Hub mit einfachem Zugriff, klaren Informationen und einer übersichtlichen Erfahrung. Folge unserem offiziellen Telegram-Kanal.",visitChannel:"Kanal besuchen ↗",networkOverview:"NETZWERKÜBERSICHT",serversTitle:"Server",serversText:"Durchsuche die von NETRA veröffentlichten Proxy-Einträge.",serverStatus:"Serverstatus",controlCenter:"KONTROLLZENTRUM",adminTitle:"Adminbereich",backToHome:"Zur Startseite",adminDemoNote:"Demo: Änderungen werden nur in diesem Browser gespeichert. Für den öffentlichen Einsatz ist ein Backend mit sicherer Anmeldung nötig.",addProxy:"Proxy hinzufügen",proxyNamePlaceholder:"Proxy-Name",proxyUrlPlaceholder:"Telegram-Proxy-Link",active:"Aktiv",inactive:"Inaktiv",addProxyButton:"Hinzufügen",announcement:"Ankündigung",announcementPlaceholder:"Ankündigung schreiben...",saveAnnouncement:"Speichern",chooseLanguage:"Sprache für NETRA auswählen",preferences:"EINSTELLUNGEN",appearance:"Darstellung",language:"Sprache",drawerNote:"Einstellungen werden auf diesem Gerät gespeichert.",home:"Start",about:"Über",servers:"Server",connect:"In Telegram öffnen ↗",noProxies:"Noch keine Proxys vorhanden.",saved:"Gespeichert",added:"Proxy hinzugefügt",invalidLink:"Bitte einen gültigen Telegram-Proxy-Link eingeben.",deleted:"Proxy gelöscht",remove:"Löschen",announcementEmpty:"Noch keine Ankündigung."}
+};
+// Complete the Arabic dictionary so no interface section silently falls back to English.
+Object.assign(translations.ar,{
+  ourFocus:"تركيزنا",simpleAccess:"وصول سهل",simpleAccessText:"قائمة واضحة بروابط البروكسي مع إمكانية فتح كل رابط مباشرةً في تيليجرام.",
+  ourApproach:"نهجنا",clearExperience:"تجربة واضحة",clearExperienceText:"واجهة خفيفة وحالات مفيدة وإعدادات تبقى كما تختارها.",
+  whyNetra:"الفكرة",builtForClarity:"صُمم من أجل الوضوح.",
+  aboutMore:"يجمع NETRA قائمة البروكسي ونظرة عامة على الخوادم والإعلانات الرسمية في مكان واحد. افتح الموقع، واعثر على ما تحتاجه، ثم تابع في تيليجرام. قد يتغير التوفر، لذا تحقق دائماً من الحالة المعروضة وتابع القناة الرسمية للحصول على آخر المعلومات.",
+  followChannelText:"تابع قناة NETRA الرسمية للإعلانات والروابط الجديدة.",
+  addProxyButton:"إضافة بروكسي",quickAccess:"الوصول السريع",notifications:"الإشعارات",adminMenu:"لوحة الإدارة",telegramChannel:"قناة تيليجرام",aboutNetraMenu:"حول NETRA",helpCenter:"مركز المساعدة",favorites:"المفضلة",shareNetra:"مشاركة NETRA",installApp:"تثبيت التطبيق",privacy:"الخصوصية",
+  deleted:"تم الحذف",remove:"حذف",announcementEmpty:"لا يوجد إعلان بعد.",
+  appearance:"المظهر",lightMode:"الوضع الفاتح",darkMode:"الوضع الداكن",themeChanged:"تم تحديث المظهر"
+});
+Object.assign(translations.en,{lightMode:"Light mode",darkMode:"Dark mode",themeChanged:"Appearance updated"});
+Object.assign(translations.fa,{lightMode:"حالت روز",darkMode:"حالت تاریک",themeChanged:"حالت نمایش تغییر کرد"});
+
+Object.assign(translations.ar,{focused:"مصمم لتجربة واضحة",panel:"لوحة التحكم",https:"يجب أن يبدأ الرابط بـ https://t.me/proxy...",lightMode:"الوضع الفاتح",darkMode:"الوضع الداكن",themeChanged:"تم تحديث المظهر",ourFocus:"تركيزنا",simpleAccess:"وصول سهل",ourApproach:"نهجنا",clearExperience:"تجربة واضحة",whyNetra:"الفكرة",builtForClarity:"صُمم من أجل الوضوح.",quickAccess:"الوصول السريع",notifications:"الإشعارات",adminMenu:"لوحة الإدارة",telegramChannel:"قناة تيليجرام",aboutNetraMenu:"حول NETRA",helpCenter:"مركز المساعدة",favorites:"المفضلة",shareNetra:"مشاركة NETRA",installApp:"تثبيت التطبيق",privacy:"الخصوصية",drawerNote:"تُحفظ تفضيلاتك على هذا الجهاز."});
+Object.assign(translations.de,{focused:"Einfach und übersichtlich",panel:"Kontrollzentrum",addProxy:"Proxy hinzufügen",https:"Der Link muss mit https://t.me/proxy... beginnen.",ourFocus:"UNSER FOKUS",simpleAccess:"Einfacher Zugriff",ourApproach:"UNSER ANSATZ",clearExperience:"Klare Erfahrung",whyNetra:"DIE IDEE",builtForClarity:"Für Klarheit entwickelt.",quickAccess:"SCHNELLZUGRIFF",notifications:"Benachrichtigungen",adminMenu:"Adminbereich",telegramChannel:"Telegram-Kanal",aboutNetraMenu:"Über NETRA",helpCenter:"Hilfe",favorites:"Favoriten",shareNetra:"NETRA teilen",installApp:"App installieren",privacy:"Datenschutz",lightMode:"Heller Modus",darkMode:"Dunkler Modus",themeChanged:"Darstellung aktualisiert"});
+// Ensure every selectable language has a dictionary before merging its translations.
+["en","fa","ar","de","tr","fr","es","ru","hi","zh","ja"].forEach(code=>{if(!translations[code])translations[code]={};});
+
+const localizedCore={
+tr:{appearance:"Görünüm",language:"Dil",preferences:"TERCİHLER",quickAccess:"HIZLI ERİŞİM",notifications:"Bildirimler",adminMenu:"Yönetici paneli",telegramChannel:"Telegram kanalı",aboutNetraMenu:"NETRA hakkında",helpCenter:"Yardım merkezi",favorites:"Favoriler",shareNetra:"NETRA'yı paylaş",installApp:"Uygulamayı yükle",privacy:"Gizlilik",home:"Ana sayfa",about:"Hakkında",servers:"Sunucular",active:"Etkin",inactive:"Devre dışı",connect:"Telegram'da aç ↗",noProxies:"Henüz proxy eklenmedi.",saved:"Kaydedildi",added:"Proxy eklendi",invalidLink:"Geçerli bir Telegram proxy bağlantısı girin.",deleted:"Proxy silindi",remove:"Sil",announcementEmpty:"Henüz duyuru yok.",lightMode:"Açık tema",darkMode:"Koyu tema",themeChanged:"Görünüm güncellendi"},
+fr:{appearance:"Apparence",language:"Langue",preferences:"PRÉFÉRENCES",quickAccess:"ACCÈS RAPIDE",notifications:"Notifications",adminMenu:"Panneau admin",telegramChannel:"Canal Telegram",aboutNetraMenu:"À propos de NETRA",helpCenter:"Centre d'aide",favorites:"Favoris",shareNetra:"Partager NETRA",installApp:"Installer l'application",privacy:"Confidentialité",home:"Accueil",about:"À propos",servers:"Serveurs",active:"Actif",inactive:"Inactif",connect:"Ouvrir dans Telegram ↗",noProxies:"Aucun proxy n'a encore été ajouté.",saved:"Enregistré",added:"Proxy ajouté",invalidLink:"Veuillez saisir un lien proxy Telegram valide.",deleted:"Proxy supprimé",remove:"Supprimer",announcementEmpty:"Aucune annonce pour le moment.",lightMode:"Mode clair",darkMode:"Mode sombre",themeChanged:"Apparence mise à jour"},
+es:{appearance:"Apariencia",language:"Idioma",preferences:"PREFERENCIAS",quickAccess:"ACCESO RÁPIDO",notifications:"Notificaciones",adminMenu:"Panel de administración",telegramChannel:"Canal de Telegram",aboutNetraMenu:"Acerca de NETRA",helpCenter:"Centro de ayuda",favorites:"Favoritos",shareNetra:"Compartir NETRA",installApp:"Instalar aplicación",privacy:"Privacidad",home:"Inicio",about:"Acerca de",servers:"Servidores",active:"Activo",inactive:"Inactivo",connect:"Abrir en Telegram ↗",noProxies:"Aún no se han añadido proxys.",saved:"Guardado",added:"Proxy añadido",invalidLink:"Introduce un enlace proxy de Telegram válido.",deleted:"Proxy eliminado",remove:"Eliminar",announcementEmpty:"Todavía no hay anuncios.",lightMode:"Modo claro",darkMode:"Modo oscuro",themeChanged:"Apariencia actualizada"},
+ru:{appearance:"Внешний вид",language:"Язык",preferences:"НАСТРОЙКИ",quickAccess:"БЫСТРЫЙ ДОСТУП",notifications:"Уведомления",adminMenu:"Панель администратора",telegramChannel:"Канал Telegram",aboutNetraMenu:"О NETRA",helpCenter:"Справка",favorites:"Избранное",shareNetra:"Поделиться NETRA",installApp:"Установить приложение",privacy:"Конфиденциальность",home:"Главная",about:"О проекте",servers:"Серверы",active:"Активен",inactive:"Неактивен",connect:"Открыть в Telegram ↗",noProxies:"Прокси пока не добавлены.",saved:"Сохранено",added:"Прокси добавлен",invalidLink:"Введите действительную ссылку прокси Telegram.",deleted:"Прокси удалён",remove:"Удалить",announcementEmpty:"Объявлений пока нет.",lightMode:"Светлая тема",darkMode:"Тёмная тема",themeChanged:"Внешний вид обновлён"},
+hi:{appearance:"दिखावट",language:"भाषा",preferences:"प्राथमिकताएँ",quickAccess:"त्वरित पहुँच",notifications:"सूचनाएँ",adminMenu:"एडमिन पैनल",telegramChannel:"टेलीग्राम चैनल",aboutNetraMenu:"NETRA के बारे में",helpCenter:"सहायता केंद्र",favorites:"पसंदीदा",shareNetra:"NETRA साझा करें",installApp:"ऐप इंस्टॉल करें",privacy:"गोपनीयता",home:"होम",about:"परिचय",servers:"सर्वर",active:"सक्रिय",inactive:"निष्क्रिय",connect:"टेलीग्राम में खोलें ↗",noProxies:"अभी कोई प्रॉक्सी नहीं जोड़ी गई।",saved:"सहेजा गया",added:"प्रॉक्सी जोड़ दी गई",invalidLink:"सही टेलीग्राम प्रॉक्सी लिंक डालें।",deleted:"प्रॉक्सी हटाई गई",remove:"हटाएँ",announcementEmpty:"अभी कोई घोषणा नहीं।",lightMode:"लाइट मोड",darkMode:"डार्क मोड",themeChanged:"दिखावट अपडेट हुई"},
+zh:{appearance:"外观",language:"语言",preferences:"偏好设置",quickAccess:"快捷入口",notifications:"通知",adminMenu:"管理面板",telegramChannel:"Telegram 频道",aboutNetraMenu:"关于 NETRA",helpCenter:"帮助中心",favorites:"收藏夹",shareNetra:"分享 NETRA",installApp:"安装应用",privacy:"隐私",home:"首页",about:"关于",servers:"服务器",active:"启用",inactive:"停用",connect:"在 Telegram 中打开 ↗",noProxies:"尚未添加代理。",saved:"已保存",added:"代理已添加",invalidLink:"请输入有效的 Telegram 代理链接。",deleted:"代理已删除",remove:"删除",announcementEmpty:"暂无公告。",lightMode:"浅色模式",darkMode:"深色模式",themeChanged:"外观已更新"},
+ja:{appearance:"外観",language:"言語",preferences:"設定",quickAccess:"クイックアクセス",notifications:"通知",adminMenu:"管理パネル",telegramChannel:"Telegram チャンネル",aboutNetraMenu:"NETRA について",helpCenter:"ヘルプセンター",favorites:"お気に入り",shareNetra:"NETRA を共有",installApp:"アプリをインストール",privacy:"プライバシー",home:"ホーム",about:"概要",servers:"サーバー",active:"有効",inactive:"無効",connect:"Telegram で開く ↗",noProxies:"プロキシはまだ追加されていません。",saved:"保存しました",added:"プロキシを追加しました",invalidLink:"有効な Telegram プロキシリンクを入力してください。",deleted:"プロキシを削除しました",remove:"削除",announcementEmpty:"お知らせはまだありません。",lightMode:"ライトモード",darkMode:"ダークモード",themeChanged:"外観を更新しました"}
+};
+Object.keys(localizedCore).forEach(code=>Object.assign(translations[code],localizedCore[code]));
+// Consistent labels and feedback for the Help and Share actions in every supported language.
+const helpShareI18n={
+  en:{helpCenter:"Guide",shareNetra:"Share NETRA",helpComingSoon:"The NETRA guide will be available soon.",shareUnsupported:"Sharing is not supported in this browser.",shareFailed:"NETRA could not be shared. Please try again.",sharePageTitle:"Share NETRA",sharePageText:"Help others discover NETRA. Copy the website address or choose a platform below.",shareTagline:"A Better Way to Connect.",copyLink:"Copy link",shareTelegramLabel:"Telegram",shareWhatsAppLabel:"WhatsApp",shareEmailLabel:"Email",shareFootnote:"Choose a service to open its own sharing page. NETRA will not open your phone's system share menu.",linkCopied:"Website link copied.",publishFirst:"Publish NETRA on a web domain to activate its share link."},
+  fa:{helpCenter:"راهنما",shareNetra:"اشتراک‌گذاری",helpComingSoon:"راهنمای نترا به‌زودی در دسترس قرار می‌گیرد.",shareUnsupported:"اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود.",shareFailed:"اشتراک‌گذاری نترا انجام نشد. دوباره تلاش کنید.",sharePageTitle:"معرفی نترا",sharePageText:"به دیگران کمک کن با NETRA آشنا شوند. لینک سایت را کپی کن یا یکی از روش‌های زیر را انتخاب کن.",shareTagline:"راهی بهتر برای اتصال.",copyLink:"کپی لینک",shareTelegramLabel:"تلگرام",shareWhatsAppLabel:"واتساپ",shareEmailLabel:"ایمیل",shareFootnote:"با انتخاب هر سرویس، صفحه اشتراک‌گذاری همان سرویس باز می‌شود؛ منوی اشتراک‌گذاری گوشی باز نخواهد شد.",linkCopied:"لینک سایت کپی شد.",publishFirst:"برای فعال‌شدن لینک اشتراک‌گذاری، ابتدا NETRA را روی یک دامنه اینترنتی منتشر کن."},
+ ar:{helpCenter:"الدليل",shareNetra:"مشاركة NETRA",helpComingSoon:"سيكون دليل NETRA متاحًا قريبًا.",shareUnsupported:"المشاركة غير مدعومة في هذا المتصفح.",shareFailed:"تعذرت مشاركة NETRA. حاول مرة أخرى."},
+ de:{helpCenter:"Anleitung",shareNetra:"NETRA teilen",helpComingSoon:"Die NETRA-Anleitung ist bald verfügbar.",shareUnsupported:"Teilen wird in diesem Browser nicht unterstützt.",shareFailed:"NETRA konnte nicht geteilt werden. Bitte erneut versuchen."},
+ tr:{helpCenter:"Rehber",shareNetra:"NETRA'yı paylaş",helpComingSoon:"NETRA rehberi yakında kullanıma sunulacak.",shareUnsupported:"Bu tarayıcı paylaşımı desteklemiyor.",shareFailed:"NETRA paylaşılamadı. Lütfen tekrar deneyin."},
+ fr:{helpCenter:"Guide",shareNetra:"Partager NETRA",helpComingSoon:"Le guide NETRA sera bientôt disponible.",shareUnsupported:"Le partage n’est pas pris en charge par ce navigateur.",shareFailed:"Impossible de partager NETRA. Réessayez."},
+ es:{helpCenter:"Guía",shareNetra:"Compartir NETRA",helpComingSoon:"La guía de NETRA estará disponible pronto.",shareUnsupported:"Este navegador no admite compartir.",shareFailed:"No se pudo compartir NETRA. Inténtalo de nuevo."},
+ ru:{helpCenter:"Руководство",shareNetra:"Поделиться NETRA",helpComingSoon:"Руководство NETRA скоро появится.",shareUnsupported:"Этот браузер не поддерживает отправку.",shareFailed:"Не удалось поделиться NETRA. Попробуйте ещё раз."},
+ hi:{helpCenter:"मार्गदर्शिका",shareNetra:"NETRA साझा करें",helpComingSoon:"NETRA मार्गदर्शिका जल्द उपलब्ध होगी।",shareUnsupported:"यह ब्राउज़र साझा करने की सुविधा का समर्थन नहीं करता।",shareFailed:"NETRA साझा नहीं हो सका। कृपया फिर कोशिश करें।"},
+ zh:{helpCenter:"使用指南",shareNetra:"分享 NETRA",helpComingSoon:"NETRA 使用指南即将推出。",shareUnsupported:"此浏览器不支持分享。",shareFailed:"无法分享 NETRA，请重试。"},
+ ja:{helpCenter:"ガイド",shareNetra:"NETRA を共有",helpComingSoon:"NETRA ガイドは近日公開予定です。",shareUnsupported:"このブラウザーは共有に対応していません。",shareFailed:"NETRA を共有できませんでした。もう一度お試しください。"}
+};
+Object.entries(helpShareI18n).forEach(([code,dict])=>Object.assign(translations[code],dict));
+// Shared labels for the dedicated in-site share page (localized Persian/English, safe English fallback elsewhere).
+Object.entries(helpShareI18n).forEach(([code,dict])=>{if(code!=="fa"&&code!=="en"){const base=helpShareI18n.en;["sharePageTitle","sharePageText","shareTagline","copyLink","shareTelegramLabel","shareWhatsAppLabel","shareEmailLabel","shareFootnote","linkCopied"].forEach(k=>{if(!translations[code][k])translations[code][k]=base[k]})}});
+Object.assign(translations.en,{lightMode:"Light mode",darkMode:"Dark mode",themeChanged:"Appearance updated"});
+Object.assign(translations.fa,{lightMode:"حالت روز",darkMode:"حالت تاریک",themeChanged:"حالت نمایش تغییر کرد"});
+
+
+// Complete translations for every visible NETRA interface string.
+Object.assign(translations.de,{
+ simpleAccessText:"Eine übersichtliche Proxy-Linkliste mit direkter Öffnung in Telegram.",clearExperienceText:"Eine leichte Oberfläche, hilfreiche Statusanzeigen und anpassbare Einstellungen.",aboutMore:"NETRA vereint die Proxy-Liste, den Serverüberblick und offizielle Mitteilungen an einem Ort. Öffne die Website, finde den gewünschten Link und fahre in Telegram fort. Die Verfügbarkeit kann sich ändern. Prüfe daher den angezeigten Status und folge dem offiziellen Kanal.",followChannelText:"Folge dem offiziellen NETRA-Kanal für Mitteilungen und neue Links."
+});
+const fullTranslations={
+tr:{eyebrow:"TELEGRAM PROXY MERKEZİ",heroTitle:'Bağlantıda kal.<br><span>NETRA ile kal.</span>',heroText:"Telegram proxy bağlantılarını keşfetmek ve ağ güncellemelerini takip etmek için sade bir alan.",joinTelegram:"Telegram'a katıl ↗",adminAccess:"Yönetici paneli",totalProxies:"TOPLAM PROXY",activeServers:"ETKİN SUNUCULAR",community:"TOPLULUK",latest:"SON",proxyList:"Proxy listesi",aboutEyebrow:"BİZ KİMİZ",aboutTitle:"NETRA hakkında",aboutText:"NETRA, kolay erişim, açık bilgi ve sade bir deneyim için oluşturulmuş bir Telegram proxy merkezidir. Amacımız, yayınlanan proxy bağlantılarını gereksiz adımlar olmadan bulup açmayı kolaylaştırmaktır.",ourFocus:"ODAK NOKTAMIZ",simpleAccess:"Kolay erişim",simpleAccessText:"Her bağlantıyı Telegram'da doğrudan açabileceğiniz düzenli bir proxy listesi.",ourApproach:"YAKLAŞIMIMIZ",clearExperience:"Sade deneyim",clearExperienceText:"Hafif arayüz, kullanışlı durum etiketleri ve tercihlerinize göre kalan ayarlar.",whyNetra:"FİKİR",builtForClarity:"Anlaşılır olması için tasarlandı.",aboutMore:"NETRA; proxy listesini, sunucu genel görünümünü ve resmî duyuruları tek yerde toplar. Siteyi açın, ihtiyacınızı bulun ve Telegram'da devam edin. Kullanılabilirlik değişebilir; sitedeki durumu kontrol edin ve güncel bilgiler için resmî kanalı takip edin.",followChannelText:"Duyurular ve yeni bağlantılar için NETRA'nın resmî kanalını takip edin.",visitChannel:"Kanala git ↗",networkOverview:"AĞ GENEL GÖRÜNÜMÜ",serversTitle:"Sunucular",serversText:"NETRA tarafından yayımlanan proxy kayıtlarına göz atın. Kullanılabilirlik durumları site yöneticisi tarafından yönetilir.",serverStatus:"Sunucu durumu",controlCenter:"KONTROL MERKEZİ",adminTitle:"Yönetici paneli",backToHome:"Ana sayfaya dön",adminDemoNote:"Demo yönetici paneli: Değişiklikler yalnızca bu tarayıcıya kaydedilir. Herkese açmadan önce gerçek kimlik doğrulama ve sunucu altyapısı ekleyin.",addProxy:"Proxy ekle",proxyNamePlaceholder:"Proxy adı",proxyUrlPlaceholder:"Telegram proxy bağlantısı (https://t.me/proxy...)",addProxyButton:"Proxy ekle",announcement:"Duyuru",announcementPlaceholder:"Bir duyuru yazın...",saveAnnouncement:"Duyuruyu kaydet",chooseLanguage:"NETRA için dil seçin",drawerNote:"Tercihleriniz bu cihazda saklanır."},
+fr:{eyebrow:"CENTRE DE PROXY TELEGRAM",heroTitle:'Restez connecté.<br><span>Restez NETRA.</span>',heroText:"Un espace simple pour découvrir des liens proxy Telegram et suivre les actualités du réseau.",joinTelegram:"Rejoindre Telegram ↗",adminAccess:"Panneau d’administration",totalProxies:"TOTAL DES PROXYS",activeServers:"SERVEURS ACTIFS",community:"COMMUNAUTÉ",latest:"RÉCENT",proxyList:"Liste des proxys",aboutEyebrow:"QUI SOMMES-NOUS",aboutTitle:"À propos de NETRA",aboutText:"NETRA est un espace de proxys Telegram conçu pour offrir un accès simple, des informations claires et une expérience épurée. Notre objectif est de faciliter la recherche et l’ouverture des liens proxy publiés.",ourFocus:"NOTRE PRIORITÉ",simpleAccess:"Accès simple",simpleAccessText:"Une liste claire de liens proxy, chacun pouvant être ouvert directement dans Telegram.",ourApproach:"NOTRE APPROCHE",clearExperience:"Expérience claire",clearExperienceText:"Une interface légère, des statuts utiles et des réglages qui respectent vos choix.",whyNetra:"L’IDÉE",builtForClarity:"Conçu pour la clarté.",aboutMore:"NETRA rassemble la liste des proxys, l’état des serveurs et les annonces officielles. Ouvrez le site, trouvez ce qu’il vous faut et continuez dans Telegram. La disponibilité peut changer : vérifiez le statut affiché et suivez le canal officiel.",followChannelText:"Suivez le canal officiel NETRA pour les annonces et les nouveaux liens.",visitChannel:"Voir le canal ↗",networkOverview:"APERÇU DU RÉSEAU",serversTitle:"Serveurs",serversText:"Consultez les proxys publiés par NETRA. Leur disponibilité est gérée par l’administrateur du site.",serverStatus:"État du serveur",controlCenter:"CENTRE DE CONTRÔLE",adminTitle:"Panneau d’administration",backToHome:"Retour à l’accueil",adminDemoNote:"Panneau de démonstration : les modifications sont enregistrées uniquement dans ce navigateur. Ajoutez une authentification réelle et un serveur avant toute publication.",addProxy:"Ajouter un proxy",proxyNamePlaceholder:"Nom du proxy",proxyUrlPlaceholder:"Lien proxy Telegram (https://t.me/proxy...)",addProxyButton:"Ajouter le proxy",announcement:"Annonce",announcementPlaceholder:"Rédigez une annonce...",saveAnnouncement:"Enregistrer l’annonce",chooseLanguage:"Choisissez la langue de NETRA",drawerNote:"Vos préférences sont enregistrées sur cet appareil."},
+es:{eyebrow:"CENTRO DE PROXYS DE TELEGRAM",heroTitle:'Sigue conectado.<br><span>Sigue con NETRA.</span>',heroText:"Un espacio sencillo para descubrir enlaces proxy de Telegram y seguir las novedades de la red.",joinTelegram:"Unirse a Telegram ↗",adminAccess:"Panel de administración",totalProxies:"PROXYS TOTALES",activeServers:"SERVIDORES ACTIVOS",community:"COMUNIDAD",latest:"RECIENTE",proxyList:"Lista de proxys",aboutEyebrow:"QUIÉNES SOMOS",aboutTitle:"Acerca de NETRA",aboutText:"NETRA es un centro de proxys de Telegram diseñado para ofrecer acceso sencillo, información clara y una experiencia limpia. Nuestro objetivo es facilitar la búsqueda y apertura de los enlaces proxy publicados.",ourFocus:"NUESTRO OBJETIVO",simpleAccess:"Acceso sencillo",simpleAccessText:"Una lista clara de enlaces proxy con acceso directo para abrir cada uno en Telegram.",ourApproach:"NUESTRO ENFOQUE",clearExperience:"Experiencia clara",clearExperienceText:"Una interfaz ligera, estados útiles y ajustes que se mantienen como los eliges.",whyNetra:"LA IDEA",builtForClarity:"Diseñado para ofrecer claridad.",aboutMore:"NETRA reúne la lista de proxys, el estado de los servidores y los avisos oficiales en un solo lugar. Abre el sitio, encuentra lo que necesitas y continúa en Telegram. La disponibilidad puede cambiar; comprueba el estado y sigue el canal oficial.",followChannelText:"Sigue el canal oficial de NETRA para recibir avisos y nuevos enlaces.",visitChannel:"Visitar canal ↗",networkOverview:"RESUMEN DE LA RED",serversTitle:"Servidores",serversText:"Consulta los proxys publicados por NETRA. El administrador del sitio gestiona sus estados de disponibilidad.",serverStatus:"Estado del servidor",controlCenter:"CENTRO DE CONTROL",adminTitle:"Panel de administración",backToHome:"Volver al inicio",adminDemoNote:"Panel de demostración: los cambios solo se guardan en este navegador. Añade autenticación real y un backend antes de publicarlo.",addProxy:"Añadir proxy",proxyNamePlaceholder:"Nombre del proxy",proxyUrlPlaceholder:"Enlace proxy de Telegram (https://t.me/proxy...)",addProxyButton:"Añadir proxy",announcement:"Anuncio",announcementPlaceholder:"Escribe un anuncio...",saveAnnouncement:"Guardar anuncio",chooseLanguage:"Elige el idioma de NETRA",drawerNote:"Tus preferencias se guardan en este dispositivo."},
+ru:{eyebrow:"ЦЕНТР TELEGRAM-ПРОКСИ",heroTitle:'Оставайтесь на связи.<br><span>Оставайтесь с NETRA.</span>',heroText:"Удобное место для поиска ссылок на прокси Telegram и новостей сети.",joinTelegram:"Перейти в Telegram ↗",adminAccess:"Панель администратора",totalProxies:"ВСЕГО ПРОКСИ",activeServers:"АКТИВНЫЕ СЕРВЕРЫ",community:"СООБЩЕСТВО",latest:"ПОСЛЕДНЕЕ",proxyList:"Список прокси",aboutEyebrow:"О НАС",aboutTitle:"О NETRA",aboutText:"NETRA — это каталог прокси для Telegram с простым доступом, понятной информацией и удобным интерфейсом. Наша цель — упростить поиск и открытие опубликованных ссылок прокси.",ourFocus:"НАША ЦЕЛЬ",simpleAccess:"Простой доступ",simpleAccessText:"Понятный список ссылок на прокси с возможностью сразу открыть каждую в Telegram.",ourApproach:"НАШ ПОДХОД",clearExperience:"Удобный интерфейс",clearExperienceText:"Лёгкий интерфейс, полезные статусы и настройки, которые сохраняют ваш выбор.",whyNetra:"ИДЕЯ",builtForClarity:"Создано для ясности.",aboutMore:"NETRA объединяет список прокси, обзор серверов и официальные объявления. Откройте сайт, найдите нужное и продолжите в Telegram. Доступность может меняться — проверяйте статус на сайте и следите за официальным каналом.",followChannelText:"Подписывайтесь на официальный канал NETRA, чтобы получать объявления и новые ссылки.",visitChannel:"Открыть канал ↗",networkOverview:"ОБЗОР СЕТИ",serversTitle:"Серверы",serversText:"Просматривайте прокси, опубликованные NETRA. Статусы доступности обновляет администратор сайта.",serverStatus:"Статус сервера",controlCenter:"ЦЕНТР УПРАВЛЕНИЯ",adminTitle:"Панель администратора",backToHome:"На главную",adminDemoNote:"Демонстрационная панель: изменения сохраняются только в этом браузере. Перед публикацией добавьте настоящую авторизацию и серверную часть.",addProxy:"Добавить прокси",proxyNamePlaceholder:"Название прокси",proxyUrlPlaceholder:"Ссылка на прокси Telegram (https://t.me/proxy...)",addProxyButton:"Добавить прокси",announcement:"Объявление",announcementPlaceholder:"Введите объявление...",saveAnnouncement:"Сохранить объявление",chooseLanguage:"Выберите язык NETRA",drawerNote:"Ваши настройки сохраняются на этом устройстве."},
+hi:{eyebrow:"टेलीग्राम प्रॉक्सी हब",heroTitle:'जुड़े रहें।<br><span>NETRA के साथ रहें।</span>',heroText:"टेलीग्राम प्रॉक्सी लिंक खोजने और नेटवर्क अपडेट देखने की सरल जगह।",joinTelegram:"टेलीग्राम से जुड़ें ↗",adminAccess:"एडमिन पैनल",totalProxies:"कुल प्रॉक्सी",activeServers:"सक्रिय सर्वर",community:"समुदाय",latest:"नवीनतम",proxyList:"प्रॉक्सी सूची",aboutEyebrow:"हम कौन हैं",aboutTitle:"NETRA के बारे में",aboutText:"NETRA टेलीग्राम प्रॉक्सी का एक केंद्र है, जिसे आसान पहुँच, स्पष्ट जानकारी और सरल अनुभव के लिए बनाया गया है। हमारा लक्ष्य प्रकाशित प्रॉक्सी लिंक ढूँढना और खोलना आसान बनाना है।",ourFocus:"हमारा लक्ष्य",simpleAccess:"आसान पहुँच",simpleAccessText:"प्रॉक्सी लिंक की स्पष्ट सूची, जिससे हर लिंक सीधे टेलीग्राम में खुल सके।",ourApproach:"हमारा तरीका",clearExperience:"सरल अनुभव",clearExperienceText:"हल्का इंटरफ़ेस, उपयोगी स्थिति संकेत और आपकी पसंद के अनुसार सेटिंग्स।",whyNetra:"विचार",builtForClarity:"स्पष्टता के लिए बनाया गया।",aboutMore:"NETRA प्रॉक्सी सूची, सर्वर की जानकारी और आधिकारिक घोषणाओं को एक जगह लाता है। साइट खोलें, ज़रूरत की चीज़ ढूँढें और टेलीग्राम में आगे बढ़ें। उपलब्धता बदल सकती है, इसलिए स्थिति देखें और आधिकारिक चैनल को फ़ॉलो करें।",followChannelText:"घोषणाओं और नए लिंक के लिए NETRA के आधिकारिक चैनल को फ़ॉलो करें।",visitChannel:"चैनल देखें ↗",networkOverview:"नेटवर्क की जानकारी",serversTitle:"सर्वर",serversText:"NETRA द्वारा प्रकाशित प्रॉक्सी देखें। उपलब्धता की स्थिति साइट व्यवस्थापक संभालता है।",serverStatus:"सर्वर की स्थिति",controlCenter:"नियंत्रण केंद्र",adminTitle:"एडमिन पैनल",backToHome:"होम पर वापस जाएँ",adminDemoNote:"डेमो एडमिन पैनल: बदलाव केवल इसी ब्राउज़र में सहेजे जाते हैं। सार्वजनिक करने से पहले वास्तविक लॉगिन और बैकएंड जोड़ें।",addProxy:"प्रॉक्सी जोड़ें",proxyNamePlaceholder:"प्रॉक्सी का नाम",proxyUrlPlaceholder:"टेलीग्राम प्रॉक्सी लिंक (https://t.me/proxy...)",addProxyButton:"प्रॉक्सी जोड़ें",announcement:"घोषणा",announcementPlaceholder:"घोषणा लिखें...",saveAnnouncement:"घोषणा सहेजें",chooseLanguage:"NETRA की भाषा चुनें",drawerNote:"आपकी पसंद इस डिवाइस पर सहेजी जाती है।"},
+zh:{eyebrow:"TELEGRAM 代理中心",heroTitle:'保持连接。<br><span>与 NETRA 同行。</span>',heroText:"轻松查找 Telegram 代理链接并关注网络动态。",joinTelegram:"加入 Telegram ↗",adminAccess:"管理面板",totalProxies:"代理总数",activeServers:"活跃服务器",community:"社区",latest:"最新",proxyList:"代理列表",aboutEyebrow:"关于我们",aboutTitle:"关于 NETRA",aboutText:"NETRA 是一个 Telegram 代理中心，致力于提供简单访问、清晰信息和简洁体验。我们的目标是让用户轻松查找并打开已发布的代理链接。",ourFocus:"我们的重点",simpleAccess:"轻松访问",simpleAccessText:"清晰列出代理链接，可直接在 Telegram 中打开。",ourApproach:"我们的理念",clearExperience:"清晰体验",clearExperienceText:"轻量界面、实用状态提示，以及按你的选择保存的设置。",whyNetra:"理念",builtForClarity:"为清晰而设计。",aboutMore:"NETRA 将代理列表、服务器概览和官方公告集中在一处。打开网站，找到所需内容，然后在 Telegram 中继续。可用状态可能变化，请查看网站状态并关注官方频道。",followChannelText:"关注 NETRA 官方频道，获取公告和最新链接。",visitChannel:"访问频道 ↗",networkOverview:"网络概览",serversTitle:"服务器",serversText:"浏览 NETRA 发布的代理条目。可用状态由网站管理员管理。",serverStatus:"服务器状态",controlCenter:"控制中心",adminTitle:"管理面板",backToHome:"返回首页",adminDemoNote:"演示管理面板：更改仅保存在当前浏览器中。公开发布前，请添加真实身份验证和后端服务。",addProxy:"添加代理",proxyNamePlaceholder:"代理名称",proxyUrlPlaceholder:"Telegram 代理链接 (https://t.me/proxy...)",addProxyButton:"添加代理",announcement:"公告",announcementPlaceholder:"输入公告内容...",saveAnnouncement:"保存公告",chooseLanguage:"选择 NETRA 的语言",drawerNote:"你的偏好设置保存在此设备上。"},
+ja:{eyebrow:"TELEGRAM プロキシハブ",heroTitle:'つながり続けよう。<br><span>NETRA とともに。</span>',heroText:"Telegram のプロキシリンクを見つけ、ネットワークの更新情報を確認できるシンプルな場所です。",joinTelegram:"Telegram に参加 ↗",adminAccess:"管理パネル",totalProxies:"プロキシ合計",activeServers:"稼働中のサーバー",community:"コミュニティ",latest:"最新",proxyList:"プロキシ一覧",aboutEyebrow:"NETRA について",aboutTitle:"NETRA について",aboutText:"NETRA は、簡単なアクセス、わかりやすい情報、すっきりした使い心地を目指した Telegram プロキシハブです。公開されたプロキシリンクを簡単に見つけて開けるようにすることを目指しています。",ourFocus:"大切にしていること",simpleAccess:"簡単なアクセス",simpleAccessText:"各リンクを Telegram で直接開ける、見やすいプロキシ一覧です。",ourApproach:"取り組み",clearExperience:"わかりやすい体験",clearExperienceText:"軽快な画面、便利な状態表示、選択した設定の保存に対応します。",whyNetra:"コンセプト",builtForClarity:"わかりやすさを追求。",aboutMore:"NETRA はプロキシ一覧、サーバー概要、公式のお知らせをひとつにまとめます。サイトを開き、必要な情報を見つけて Telegram で続けてください。利用状況は変わる場合があります。サイトの状態表示を確認し、公式チャンネルをフォローしてください。",followChannelText:"お知らせや新しいリンクを受け取るには、NETRA 公式チャンネルをフォローしてください。",visitChannel:"チャンネルを見る ↗",networkOverview:"ネットワーク概要",serversTitle:"サーバー",serversText:"NETRA が公開したプロキシを確認できます。利用状況はサイト管理者が管理します。",serverStatus:"サーバーの状態",controlCenter:"コントロールセンター",adminTitle:"管理パネル",backToHome:"ホームに戻る",adminDemoNote:"デモ用管理パネルです。変更はこのブラウザー内にのみ保存されます。公開前に本物の認証とバックエンドを追加してください。",addProxy:"プロキシを追加",proxyNamePlaceholder:"プロキシ名",proxyUrlPlaceholder:"Telegram プロキシリンク (https://t.me/proxy...)",addProxyButton:"プロキシを追加",announcement:"お知らせ",announcementPlaceholder:"お知らせを入力...",saveAnnouncement:"お知らせを保存",chooseLanguage:"NETRA の言語を選択",drawerNote:"設定はこの端末に保存されます。"}
+};
+Object.keys(fullTranslations).forEach(code=>Object.assign(translations[code],fullTranslations[code]));
+
+const featureTranslations={
+en:{notificationSettings:"Notification settings",notificationPermissionInfo:"Allow browser notifications to receive announcements while NETRA is open.",enableNotifications:"Enable notifications",notificationsEnabled:"Notifications enabled",notificationsBlocked:"Notifications are blocked in browser settings.",notificationsUnsupported:"This browser does not support notifications.",latestAnnouncement:"Latest announcement",noFavorites:"You have not saved any favorites yet.",addFavorite:"Add to favorites",removeFavorite:"Remove from favorites"},
+fa:{notificationSettings:"تنظیمات اعلان‌ها",notificationPermissionInfo:"برای دریافت اعلان اطلاعیه‌ها هنگام باز بودن NETRA، اجازهٔ اعلان مرورگر را فعال کنید.",enableNotifications:"فعال‌سازی اعلان‌ها",notificationsEnabled:"اعلان‌ها فعال هستند",notificationsBlocked:"اعلان‌ها در تنظیمات مرورگر مسدود شده‌اند.",notificationsUnsupported:"این مرورگر از اعلان پشتیبانی نمی‌کند.",latestAnnouncement:"آخرین اطلاعیه",noFavorites:"هنوز موردی را به علاقه‌مندی‌ها اضافه نکرده‌اید.",addFavorite:"افزودن به علاقه‌مندی‌ها",removeFavorite:"حذف از علاقه‌مندی‌ها"},
+ar:{notificationSettings:"إعدادات الإشعارات",notificationPermissionInfo:"اسمح بإشعارات المتصفح لتلقي الإعلانات أثناء فتح NETRA.",enableNotifications:"تفعيل الإشعارات",notificationsEnabled:"الإشعارات مفعّلة",notificationsBlocked:"الإشعارات محظورة من إعدادات المتصفح.",notificationsUnsupported:"هذا المتصفح لا يدعم الإشعارات.",latestAnnouncement:"آخر إعلان",noFavorites:"لم تحفظ أي عناصر في المفضلة بعد.",addFavorite:"أضف إلى المفضلة",removeFavorite:"إزالة من المفضلة"},
+de:{notificationSettings:"Benachrichtigungseinstellungen",notificationPermissionInfo:"Erlaube Browser-Benachrichtigungen für Hinweise, während NETRA geöffnet ist.",enableNotifications:"Benachrichtigungen aktivieren",notificationsEnabled:"Benachrichtigungen aktiviert",notificationsBlocked:"Benachrichtigungen sind im Browser blockiert.",notificationsUnsupported:"Dieser Browser unterstützt keine Benachrichtigungen.",latestAnnouncement:"Neueste Ankündigung",noFavorites:"Du hast noch keine Favoriten gespeichert.",addFavorite:"Zu Favoriten hinzufügen",removeFavorite:"Aus Favoriten entfernen"},
+tr:{notificationSettings:"Bildirim ayarları",notificationPermissionInfo:"NETRA açıkken duyuruları almak için tarayıcı bildirimlerine izin verin.",enableNotifications:"Bildirimleri etkinleştir",notificationsEnabled:"Bildirimler etkin",notificationsBlocked:"Bildirimler tarayıcı ayarlarında engellenmiş.",notificationsUnsupported:"Bu tarayıcı bildirimleri desteklemiyor.",latestAnnouncement:"Son duyuru",noFavorites:"Henüz favori kaydetmediniz.",addFavorite:"Favorilere ekle",removeFavorite:"Favorilerden kaldır"},
+fr:{notificationSettings:"Paramètres des notifications",notificationPermissionInfo:"Autorisez les notifications du navigateur pour recevoir les annonces lorsque NETRA est ouvert.",enableNotifications:"Activer les notifications",notificationsEnabled:"Notifications activées",notificationsBlocked:"Les notifications sont bloquées dans le navigateur.",notificationsUnsupported:"Ce navigateur ne prend pas en charge les notifications.",latestAnnouncement:"Dernière annonce",noFavorites:"Aucun favori enregistré pour le moment.",addFavorite:"Ajouter aux favoris",removeFavorite:"Retirer des favoris"},
+es:{notificationSettings:"Configuración de notificaciones",notificationPermissionInfo:"Permite las notificaciones del navegador para recibir avisos mientras NETRA esté abierto.",enableNotifications:"Activar notificaciones",notificationsEnabled:"Notificaciones activadas",notificationsBlocked:"Las notificaciones están bloqueadas en el navegador.",notificationsUnsupported:"Este navegador no admite notificaciones.",latestAnnouncement:"Último aviso",noFavorites:"Todavía no has guardado favoritos.",addFavorite:"Añadir a favoritos",removeFavorite:"Quitar de favoritos"},
+ru:{notificationSettings:"Настройки уведомлений",notificationPermissionInfo:"Разрешите уведомления браузера, чтобы получать объявления при открытом NETRA.",enableNotifications:"Включить уведомления",notificationsEnabled:"Уведомления включены",notificationsBlocked:"Уведомления заблокированы в настройках браузера.",notificationsUnsupported:"Этот браузер не поддерживает уведомления.",latestAnnouncement:"Последнее объявление",noFavorites:"В избранном пока ничего нет.",addFavorite:"В избранное",removeFavorite:"Убрать из избранного"},
+hi:{notificationSettings:"सूचना सेटिंग",notificationPermissionInfo:"NETRA खुला होने पर घोषणाएँ पाने के लिए ब्राउज़र सूचनाओं की अनुमति दें।",enableNotifications:"सूचनाएँ चालू करें",notificationsEnabled:"सूचनाएँ चालू हैं",notificationsBlocked:"ब्राउज़र सेटिंग में सूचनाएँ अवरुद्ध हैं।",notificationsUnsupported:"यह ब्राउज़र सूचनाओं का समर्थन नहीं करता।",latestAnnouncement:"नवीनतम घोषणा",noFavorites:"अभी कोई पसंदीदा सहेजा नहीं गया है।",addFavorite:"पसंदीदा में जोड़ें",removeFavorite:"पसंदीदा से हटाएँ"},
+zh:{notificationSettings:"通知设置",notificationPermissionInfo:"允许浏览器通知，以便在 NETRA 打开时接收公告。",enableNotifications:"启用通知",notificationsEnabled:"通知已启用",notificationsBlocked:"通知已在浏览器设置中被阻止。",notificationsUnsupported:"此浏览器不支持通知。",latestAnnouncement:"最新公告",noFavorites:"你还没有收藏任何内容。",addFavorite:"添加到收藏夹",removeFavorite:"从收藏夹移除"},
+ja:{notificationSettings:"通知設定",notificationPermissionInfo:"NETRA を開いている間にお知らせを受け取るには、ブラウザー通知を許可してください。",enableNotifications:"通知を有効にする",notificationsEnabled:"通知は有効です",notificationsBlocked:"ブラウザー設定で通知がブロックされています。",notificationsUnsupported:"このブラウザーは通知に対応していません。",latestAnnouncement:"最新のお知らせ",noFavorites:"お気に入りはまだありません。",addFavorite:"お気に入りに追加",removeFavorite:"お気に入りから削除"}
+};
+Object.keys(featureTranslations).forEach(code=>Object.assign(translations[code],featureTranslations[code]));
+
+
+const fallback={};
+const supportedLanguages=["en","fa","ar","de","tr","fr","es","ru","hi","zh","ja"];
+let lang=supportedLanguages.includes(localStorage.getItem("netra-lang"))?localStorage.getItem("netra-lang"):"en";
+let proxies=JSON.parse(localStorage.getItem("netra-proxies")||"[]");
+let announcement=localStorage.getItem("netra-announcement")||"";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let theme=localStorage.getItem("netra-theme")==="light"?"light":"dark";
+function applyTheme(){document.body.classList.toggle("light",theme==="light");const metaTheme=document.querySelector('meta[name="theme-color"]');if(metaTheme)metaTheme.content=theme==="light"?"#FFFFFF":"#090b0a";const toggle=$("#themeToggle");if(toggle){toggle.classList.toggle("on",theme==="light");toggle.setAttribute("aria-checked",String(theme==="light"));toggle.setAttribute("aria-label",theme==="light"?t("lightMode"):t("darkMode"));}}
+$("#themeToggle").addEventListener("click",()=>{theme=theme==="light"?"dark":"light";localStorage.setItem("netra-theme",theme);applyTheme();toast(t("themeChanged"));});
+function t(k){return (translations[lang]||translations[fallback[lang]]||translations.en)[k]||translations.en[k]||k}
+const footerI18n={
+en:{desc:"NETRA is a simple hub for viewing and accessing Telegram proxy links.",quick:"Quick access",info:"Information",home:"Home",servers:"Servers",favorites:"Favorites",about:"About us",privacy:"Privacy",terms:"Terms of use",contact:"Contact us",notice:"Proxy availability and speed may change with network conditions. Check each server before connecting."},
+fa:{desc:"نترا؛ مرجع نمایش و دسترسی آسان به پروکسی‌های تلگرام.",quick:"دسترسی سریع",info:"اطلاعات",home:"صفحه اصلی",servers:"سرورها",favorites:"علاقه‌مندی‌ها",about:"درباره ما",privacy:"حریم خصوصی",terms:"قوانین و شرایط استفاده",contact:"ارتباط با ما",notice:"وضعیت و سرعت پروکسی‌ها ممکن است با توجه به شرایط شبکه تغییر کند. پیش از اتصال، اطلاعات هر سرور را بررسی کنید."},
+ar:{desc:"NETRA منصة بسيطة لعرض روابط بروكسي تيليجرام والوصول إليها.",quick:"الوصول السريع",info:"معلومات",home:"الرئيسية",servers:"الخوادم",favorites:"المفضلة",about:"من نحن",privacy:"الخصوصية",terms:"شروط الاستخدام",contact:"اتصل بنا",notice:"قد يتغير توفر البروكسي وسرعته حسب ظروف الشبكة. تحقق من معلومات الخادم قبل الاتصال."},
+de:{desc:"NETRA ist eine einfache Plattform zum Anzeigen und Öffnen von Telegram-Proxy-Links.",quick:"Schnellzugriff",info:"Informationen",home:"Startseite",servers:"Server",favorites:"Favoriten",about:"Über uns",privacy:"Datenschutz",terms:"Nutzungsbedingungen",contact:"Kontakt",notice:"Verfügbarkeit und Geschwindigkeit der Proxys können sich je nach Netzwerk ändern. Prüfe den Server vor der Verbindung."},
+tr:{desc:"NETRA, Telegram proxy bağlantılarını görüntülemek ve kolayca açmak için basit bir merkezdir.",quick:"Hızlı erişim",info:"Bilgiler",home:"Ana sayfa",servers:"Sunucular",favorites:"Favoriler",about:"Hakkımızda",privacy:"Gizlilik",terms:"Kullanım koşulları",contact:"İletişim",notice:"Proxy kullanılabilirliği ve hızı ağ koşullarına göre değişebilir. Bağlanmadan önce sunucu bilgilerini kontrol edin."},
+fr:{desc:"NETRA est un espace simple pour consulter et ouvrir les liens proxy Telegram.",quick:"Accès rapide",info:"Informations",home:"Accueil",servers:"Serveurs",favorites:"Favoris",about:"À propos",privacy:"Confidentialité",terms:"Conditions d’utilisation",contact:"Nous contacter",notice:"La disponibilité et la vitesse des proxys peuvent varier selon le réseau. Vérifiez le serveur avant de vous connecter."},
+es:{desc:"NETRA es un espacio sencillo para consultar y abrir enlaces proxy de Telegram.",quick:"Acceso rápido",info:"Información",home:"Inicio",servers:"Servidores",favorites:"Favoritos",about:"Sobre nosotros",privacy:"Privacidad",terms:"Términos de uso",contact:"Contacto",notice:"La disponibilidad y velocidad de los proxies pueden variar según la red. Comprueba el servidor antes de conectarte."},
+ru:{desc:"NETRA — простой центр для просмотра и открытия ссылок на прокси Telegram.",quick:"Быстрый доступ",info:"Информация",home:"Главная",servers:"Серверы",favorites:"Избранное",about:"О нас",privacy:"Конфиденциальность",terms:"Условия использования",contact:"Связаться",notice:"Доступность и скорость прокси могут меняться в зависимости от сети. Проверьте сервер перед подключением."},
+hi:{desc:"NETRA टेलीग्राम प्रॉक्सी लिंक देखने और खोलने का एक सरल केंद्र है।",quick:"त्वरित पहुँच",info:"जानकारी",home:"होम",servers:"सर्वर",favorites:"पसंदीदा",about:"हमारे बारे में",privacy:"गोपनीयता",terms:"उपयोग की शर्तें",contact:"संपर्क करें",notice:"नेटवर्क के अनुसार प्रॉक्सी की उपलब्धता और गति बदल सकती है। कनेक्ट करने से पहले सर्वर की जानकारी जाँचें।"},
+zh:{desc:"NETRA 是一个简洁的平台，方便查看和打开 Telegram 代理链接。",quick:"快速访问",info:"信息",home:"首页",servers:"服务器",favorites:"收藏",about:"关于我们",privacy:"隐私政策",terms:"使用条款",contact:"联系我们",notice:"代理的可用性和速度可能随网络状况变化。连接前请检查服务器信息。"},
+ja:{desc:"NETRA は Telegram プロキシリンクを簡単に確認して開けるシンプルなハブです。",quick:"クイックアクセス",info:"情報",home:"ホーム",servers:"サーバー",favorites:"お気に入り",about:"概要",privacy:"プライバシー",terms:"利用規約",contact:"お問い合わせ",notice:"プロキシの利用可否や速度はネットワーク状況により変わります。接続前にサーバー情報を確認してください。"}
+};
+function updateFooterLanguage(){const d=footerI18n[lang]||footerI18n.en;const f=document.querySelector('.site-footer');if(!f)return;const desc=f.querySelector('.footer-description');if(desc)desc.textContent=d.desc;const cols=f.querySelectorAll('.footer-column');if(cols.length>1){const h0=cols[0].querySelector('h3'),h1=cols[1].querySelector('h3');if(h0)h0.textContent=d.quick;if(h1)h1.textContent=d.info;const b0=cols[0].querySelectorAll('button');[d.home,d.servers,d.favorites,d.about].forEach((v,i)=>{if(b0[i])b0[i].textContent=v});const b1=cols[1].querySelectorAll('button');[d.privacy,d.terms].forEach((v,i)=>{if(b1[i])b1[i].textContent=v});const a=cols[1].querySelector('a');if(a)a.textContent=d.contact+' ↗'}const notice=f.querySelector('.footer-notice');if(notice)notice.textContent=d.notice;f.dir=['fa','ar'].includes(lang)?'rtl':'ltr';}
+function applyLanguage(){const dict={...translations.en,...(translations[lang]||translations.en)};document.documentElement.lang=lang;document.documentElement.dir=["fa","ar"].includes(lang)?"rtl":"ltr";$$("[data-i18n]").forEach(el=>el.textContent=dict[el.dataset.i18n]||translations.en[el.dataset.i18n]||el.textContent);$$("[data-i18n-html]").forEach(el=>el.innerHTML=dict[el.dataset.i18nHtml]||translations.en[el.dataset.i18nHtml]);$$("[data-i18n-placeholder]").forEach(el=>el.placeholder=dict[el.dataset.i18nPlaceholder]||translations.en[el.dataset.i18nPlaceholder]);$("#languageOpen").textContent=languageLabel(lang)+" ⌄";render();renderLanguageOptions();renderLegalPages();applyTheme();updateFooterLanguage()}
+function save(){localStorage.setItem("netra-proxies",JSON.stringify(proxies))}
+function validTelegramLink(url){try{let u=new URL(url);return (u.hostname==="t.me"||u.hostname==="telegram.me")&&u.pathname.toLowerCase().startsWith("/proxy")}catch(e){return false}}
+let favorites=JSON.parse(localStorage.getItem("netra-favorites")||"[]");
+function isFavorite(id){return favorites.some(x=>String(x)===String(id))}
+function toggleFavorite(id){favorites=isFavorite(id)?favorites.filter(x=>String(x)!==String(id)):[...favorites,id];localStorage.setItem("netra-favorites",JSON.stringify(favorites));render()}
+function proxyCard(p,number=1){
+ const ping=Number(p.ping);
+ const pingLabel=Number.isFinite(ping)&&ping>0?`${ping} ms`:`— ms`;
+ return `<article class="card proxy"><div><div class="proxy-title">${escapeHtml(p.name)}</div><div class="proxy-meta"><span class="status"><i class="dot"></i>${p.status==="active"?t("active"):t("inactive")}</span> · ${escapeHtml(p.date||"")} · <span class="ping-pill">PING ${pingLabel}</span></div></div><div class="proxy-actions"><button class="iconbtn favorite-toggle ${isFavorite(p.id)?"is-favorite":""}" data-favorite="${escapeAttr(p.id)}" type="button" aria-label="${isFavorite(p.id)?t("removeFavorite"):t("addFavorite")}">${isFavorite(p.id)?"★":"☆"}</button><a class="connect" href="${escapeAttr(p.url)}" target="_blank" rel="noopener" ${p.status!=="active"?'aria-disabled="true"':''}>#${String(number).padStart(2,"0")} · ${t("connect")}</a></div></article>`
+}
+function render(){const active=proxies.filter(p=>p.status==="active").length;$("#proxyCount").textContent=proxies.length;$("#activeCount").textContent=active;$("#serverSummary").textContent=active+" / "+proxies.length;$("#lastUpdated").textContent=proxies.length?proxies[proxies.length-1].date:"—";const cards=proxies.length?proxies.slice().reverse().map((p,i)=>proxyCard(p,i+1)).join(""):`<div class="empty">${t("noProxies")}</div>`;$("#proxyList").innerHTML=cards;$("#serverList").innerHTML=cards;$("#adminList").innerHTML=proxies.length?proxies.slice().reverse().map(p=>`<div class="admin-row"><div><b>${escapeHtml(p.name)}</b><div class="proxy-meta">${p.status==="active"?t("active"):t("inactive")}</div></div><button class="smallbtn danger" data-delete="${p.id}">${t("remove")}</button></div>`).join(""):`<div class="muted">${t("noProxies")}</div>`;$("#announcementPreview").textContent=announcement||t("announcementEmpty");const fav=proxies.filter(p=>isFavorite(p.id));const favEl=$("#favoritesList");if(favEl)favEl.innerHTML=fav.length?fav.slice().reverse().map((p,i)=>proxyCard(p,i+1)).join(""):`<div class="empty">${t("noFavorites")}</div>`;const annEl=$("#notificationAnnouncement");if(annEl)annEl.textContent=announcement||t("announcementEmpty");}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function escapeAttr(s){return escapeHtml(s)}
+function showView(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id===id));$$(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"})}
+$$(".nav-btn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+function drawer(open){const d=$("#drawer"),b=$("#backdrop");d.classList.remove("dragging");b.classList.remove("dragging");d.style.transform="";b.style.opacity="";b.style.visibility="";b.style.pointerEvents="";d.classList.toggle("open",open);b.classList.toggle("open",open);document.body.classList.toggle("drawer-open",open)}
+$("#menuOpen").addEventListener("click",()=>drawer(true));$("#menuClose").addEventListener("click",()=>drawer(false));$("#backdrop").addEventListener("click",()=>drawer(false));
+$("#adminItem").addEventListener("click",()=>{drawer(false);showView("adminView")});
+$("#aboutItem").addEventListener("click",()=>{drawer(false);showView("aboutView")});
+$("#notificationsItem").addEventListener("click",()=>{drawer(false);showView("notificationsView")});
+$("#helpItem").addEventListener("click",()=>toast(t("helpComingSoon")));
+$("#favoritesItem").addEventListener("click",()=>{drawer(false);showView("favoritesView")});
+$("#privacyItem").addEventListener("click",()=>{drawer(false);renderLegalPages();showView("privacyView")});
+$("#termsItem").addEventListener("click",()=>{drawer(false);renderLegalPages();showView("termsView")});
+$$(".legalBack").forEach(b=>b.addEventListener("click",()=>showView("homeView")));
+function renderLegalPages(){
+ const fa=lang==="fa"||lang==="ar";
+ $("#termsMenuLabel").textContent=fa?"قوانین و شرایط":"Terms & Conditions";
+ $("#privacyTitle").textContent=fa?"حریم خصوصی":"Privacy Policy";
+ $("#termsTitle").textContent=fa?"قوانین و شرایط استفاده":"Terms & Conditions";
+ $$(".legalBack").forEach(b=>b.textContent=fa?"بازگشت":"Back");
+ $("#privacyContent").innerHTML=fa?`<h2>۱. اطلاعاتی که در مرورگر ذخیره می‌شود</h2><p>NETRA برای کارکرد بخش‌هایی مانند زبان، حالت نمایش، علاقه‌مندی‌ها و داده‌های نمایشی پروکسی از حافظهٔ محلی مرورگر (Local Storage) استفاده می‌کند. این اطلاعات روی همان مرورگر و دستگاه باقی می‌مانند.</p><h2>۲. اطلاعات شخصی</h2><p>در نسخهٔ فعلی، فرم ثبت‌نام یا حساب کاربری وجود ندارد و سایت برای استفادهٔ عادی از شما نام، شماره تلفن یا ایمیل درخواست نمی‌کند.</p><h2>۳. اعلان‌ها</h2><p>اعلان‌های مرورگر فقط پس از اجازهٔ شما فعال می‌شوند. می‌توانید مجوز آن را از تنظیمات مرورگر لغو کنید.</p><h2>۴. لینک‌های تلگرام و سرویس‌های بیرونی</h2><p>با بازکردن لینک‌های پروکسی یا کانال تلگرام، وارد سرویس‌های خارج از NETRA می‌شوید و سیاست‌های حریم خصوصی آن سرویس‌ها اعمال می‌شود.</p><h2>۵. پاک‌کردن داده‌ها</h2><p>می‌توانید داده‌های ذخیره‌شده را از تنظیمات سایت در مرورگر پاک کنید. پاک‌کردن داده‌های سایت ممکن است علاقه‌مندی‌ها و تنظیمات محلی شما را حذف کند.</p><p class="muted">این متن توضیح عملکرد نسخهٔ فعلی سایت است و جایگزین مشاورهٔ حقوقی نیست.</p>`:`<h2>1. Data stored in your browser</h2><p>NETRA uses browser Local Storage for preferences such as language, theme, favorites and locally displayed proxy data. These values remain in the browser on your device.</p><h2>2. Personal information</h2><p>The current version has no account registration and does not ask for your name, phone number or email for ordinary use.</p><h2>3. Notifications</h2><p>Browser notifications are enabled only after you grant permission. You can revoke permission in your browser settings.</p><h2>4. Telegram and external services</h2><p>Opening proxy links or Telegram channels takes you to services outside NETRA, which are governed by their own privacy policies.</p><h2>5. Removing data</h2><p>You can clear this site's stored data through your browser settings. This may remove your local preferences and favorites.</p><p class="muted">This page describes the current site behavior and is not legal advice.</p>`;
+ $("#termsContent").innerHTML=fa?`<h2>۱. ماهیت سرویس</h2><p>NETRA یک رابط برای نمایش لینک‌ها و اطلاعیه‌های پروکسی تلگرام است. NETRA مالک یا تضمین‌کنندهٔ سرورهای شخص ثالث نیست.</p><h2>۲. مسئولیت استفاده</h2><p>کاربر مسئول بررسی قوانین محلی و شرایط استفاده از سرویس‌هایی است که به آن‌ها متصل می‌شود. از لینک‌ها و خدمات فقط در چارچوب قوانین قابل‌اعمال استفاده کنید.</p><h2>۳. وضعیت و دسترس‌پذیری</h2><p>فعال یا غیرفعال بودن پروکسی‌ها ممکن است تغییر کند. نمایش وضعیت در سایت تضمین‌کنندهٔ اتصال پایدار یا بدون قطعی نیست.</p><h2>۴. لینک‌های خارجی</h2><p>لینک‌های تلگرام و سایر وب‌سایت‌ها خارج از کنترل NETRA هستند. پیش از بازکردن لینک، نشانی و منبع آن را بررسی کنید.</p><h2>۵. تغییرات</h2><p>ممکن است محتوا یا این شرایط برای بهبود سرویس به‌روزرسانی شود. ادامهٔ استفاده پس از انتشار تغییرات به معنی مطالعهٔ نسخهٔ جدید است.</p><h2>۶. تماس</h2><p>برای پیگیری و اطلاعیه‌ها از کانال رسمی <b>@METRA_0</b> استفاده کنید.</p><p class="muted">این شرایط متن عمومی سایت هستند و پیش از استفادهٔ تجاری یا انتشار رسمی گسترده، بهتر است بازبینی حقوقی شوند.</p>`:`<h2>1. Service description</h2><p>NETRA is an interface for displaying Telegram proxy links and announcements. NETRA does not own or guarantee third-party proxy servers.</p><h2>2. Your responsibility</h2><p>You are responsible for checking local laws and the terms of services you connect to. Use links and services only as permitted by applicable rules.</p><h2>3. Availability</h2><p>Proxy status and availability may change. A status shown on this site does not guarantee a stable or uninterrupted connection.</p><h2>4. External links</h2><p>Telegram links and other external websites are outside NETRA's control. Check a link's address and source before opening it.</p><h2>5. Changes</h2><p>Site content and these terms may be updated to improve the service. Please review the latest version when changes are published.</p><h2>6. Contact</h2><p>For updates and announcements, use the official channel <b>@METRA_0</b>.</p><p class="muted">These are general site terms. Obtain legal review before commercial or large-scale official publication.</p>`;
+}
+
+function getPublicSiteUrl(){if(location.protocol!=="http:"&&location.protocol!=="https:")return "";return location.origin+location.pathname}
+function setupSharePage(){const url=getPublicSiteUrl(),title="NETRA — Telegram Proxy Hub",text="NETRA — A Better Way to Connect.";const enc=encodeURIComponent;const urlText=$("#shareUrlText"),copyButton=$("#copyShareUrl"),platforms=[$("#shareTelegram"),$("#shareWhatsApp"),$("#shareEmail")];urlText.textContent=url||t("publishFirst");copyButton.disabled=!url;platforms.forEach(a=>{a.removeAttribute("href");a.setAttribute("aria-disabled","true")});if(!url)return;platforms.forEach(a=>a.removeAttribute("aria-disabled"));$("#shareTelegram").href="https://t.me/share/url?url="+enc(url)+"&text="+enc(text);$("#shareWhatsApp").href="https://wa.me/?text="+enc(text+" "+url);$("#shareEmail").href="mailto:?subject="+enc(title)+"&body="+enc(text+"\n"+url)}
+$("#shareItem").addEventListener("click",()=>{drawer(false);setupSharePage();showView("shareView")});
+$("#shareBack").addEventListener("click",()=>showView("homeView"));
+$("#copyShareUrl").addEventListener("click",async()=>{const value=getPublicSiteUrl();if(!value){toast(t("publishFirst"));return}try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value)}else{const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();document.execCommand("copy");field.remove()}toast(t("linkCopied"))}catch(e){toast(t("shareFailed"))}});
+let deferredInstallPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
+$("#installItem").addEventListener("click",async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null}else toast(lang==="fa"?"از منوی مرورگر گزینه Add to Home Screen را بزنید.":"Use your browser menu and choose Add to Home Screen.")});
+function languageLabel(code){return ({en:"English",fa:"فارسی",ar:"العربية",de:"Deutsch",tr:"Türkçe",fr:"Français",es:"Español",ru:"Русский",hi:"हिन्दी",zh:"中文",ja:"日本語"})[code]||"English"}
+const pahlaviFlag = `<svg xmlns="http://www.w3.org/2000/svg" width="27" height="18" viewBox="0 0 27 18" style="vertical-align:-3px;border-radius:2px;box-shadow:0 0 0 1px #ffffff22" aria-label="Pahlavi-era Iranian flag"><rect width="27" height="6" fill="#239653"/><rect y="6" width="27" height="6" fill="#fff"/><rect y="12" width="27" height="6" fill="#DA3038"/><circle cx="13.5" cy="9" r="3.5" fill="#D6A33A"/><path d="M10.2 10.1 11.1 7.3 13 8.1 14.8 7.2 16.7 8.1 16.2 10.8 14.6 11.7 12.1 11.5Z" fill="#B3262D" stroke="#8D2028" stroke-width=".45"/><path d="M12.4 8.5 13.2 6.7 14.2 8.3 15.8 8.7 14.6 9.5 14.4 11.2 13.4 10.1 11.8 10.4 12.7 9.3Z" fill="#F4D36A"/><path d="M11.1 11.2 9.6 12.2M15.9 11.1 17.4 12.1" stroke="#D6A33A" stroke-width=".7" stroke-linecap="round"/></svg>`;
+const languageChoices=[["en","🇬🇧","English"],["fa",pahlaviFlag,"فارسی"],["ar","🇸🇦","العربية"],["de","🇩🇪","Deutsch"],["tr","🇹🇷","Türkçe"],["fr","🇫🇷","Français"],["es","🇪🇸","Español"],["ru","🇷🇺","Русский"],["hi","🇮🇳","हिन्दी"],["zh","🇨🇳","中文"],["ja","🇯🇵","日本語"]];
+function renderLanguageOptions(){$("#languageOptions").innerHTML=languageChoices.map(([code,flag,label])=>`<button class="lang-option ${lang===code?"selected":""}" data-lang="${code}"><span>${flag}　${label}</span>${lang===code?"✓":""}</button>`).join("")}
+function openLanguagePicker(){$("#langBackdrop").classList.add("open");renderLanguageOptions()}
+function closeLanguagePicker(){$("#langBackdrop").classList.remove("open")}
+$("#languageOpen").addEventListener("click",openLanguagePicker);
+$("#languageClose").addEventListener("click",closeLanguagePicker);
+$("#langBackdrop").addEventListener("click",e=>{if(e.target===$("#langBackdrop"))closeLanguagePicker()});
+$("#languageOptions").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;lang=b.dataset.lang;localStorage.setItem("netra-lang",lang);applyLanguage();closeLanguagePicker();toast(t("saved"))});
+$("#openAdmin").addEventListener("click",()=>showView("adminView"));$("#adminBack").addEventListener("click",()=>showView("homeView"));
+$("#addProxy").addEventListener("click",()=>{const name=$("#proxyName").value.trim(),url=$("#proxyUrl").value.trim(),status=$("#proxyStatus").value,ping=$("#proxyPing").value.trim();if(!name||!validTelegramLink(url)){toast(t("invalidLink"));return}proxies.push({id:Date.now(),name,url,status,ping:ping?Number(ping):null,date:new Date().toLocaleDateString()});save();$("#proxyName").value="";$("#proxyUrl").value="";$("#proxyPing").value="";render();toast(t("added"))});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-favorite]");if(b)toggleFavorite(b.dataset.favorite)});
+$("#favoritesBack").addEventListener("click",()=>showView("homeView"));$("#notificationsBack").addEventListener("click",()=>showView("homeView"));
+function updateNotificationPermission(){const el=$("#notificationPermissionText"),btn=$("#enableNotifications");if(!el||!btn)return;if(!("Notification" in window)){el.textContent=t("notificationsUnsupported");btn.disabled=true;return}const granted=Notification.permission==="granted";el.textContent=granted?t("notificationsEnabled"):Notification.permission==="denied"?t("notificationsBlocked"):t("notificationPermissionInfo");btn.textContent=granted?t("notificationsEnabled"):t("enableNotifications");btn.disabled=granted}
+$("#enableNotifications").addEventListener("click",async()=>{if(!("Notification" in window)){toast(t("notificationsUnsupported"));return}try{const permission=await Notification.requestPermission();updateNotificationPermission();if(permission==="granted")toast(t("notificationsEnabled"));else toast(t("notificationsBlocked"))}catch(e){toast(t("notificationsUnsupported"))}});
+updateNotificationPermission();
+$("#adminList").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;proxies=proxies.filter(p=>String(p.id)!==b.dataset.delete);save();render();toast(t("deleted"))});
+$("#saveAnnouncement").addEventListener("click",()=>{const previous=announcement;announcement=$("#announcementText").value.trim();localStorage.setItem("netra-announcement",announcement);render();if(announcement&&announcement!==previous&&"Notification" in window&&Notification.permission==="granted"){try{new Notification("NETRA",{body:announcement})}catch(e){}}toast(t("saved"))});
+let toastTimer;function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900)}
+/* NETRA v37 — full-surface proportional drawer swipe */
+let drawerDrag=null;
+const drawerEl=$("#drawer"),backdropEl=$("#backdrop");
+function drawerRTL(){return ["fa","ar"].includes(lang)}
+function setDrawerProgress(progress){
+ const p=Math.max(0,Math.min(1,progress));
+ drawerEl.style.transform=drawerRTL()?`translateX(${(1-p)*100}%)`:`translateX(${-(1-p)*100}%)`;
+ backdropEl.style.opacity=String(p*.72);
+ backdropEl.style.visibility=p>0?"visible":"hidden";
+ backdropEl.style.pointerEvents=p>0?"auto":"none";
+}
+function beginDrawerDrag(x,y,target){
+ if(target && target.closest && target.closest('input,textarea,select,button,a,[contenteditable="true"]')) return;
+ const rtl=drawerRTL(),isOpen=drawerEl.classList.contains("open");
+ // Start tracking from anywhere on the page; only a deliberate horizontal drag moves the drawer.
+ const width=drawerEl.getBoundingClientRect().width;
+ drawerEl.classList.add("dragging");backdropEl.classList.add("dragging");
+ drawerDrag={startX:x,startY:y,lastX:x,lastTime:performance.now(),velocity:0,width,rtl,wasOpen:isOpen,progress:isOpen?1:0,axis:null};
+}
+function moveDrawerDrag(x,y,event){
+ if(!drawerDrag)return;
+ const d=drawerDrag,dx=x-d.startX,dy=y-d.startY;
+ if(!d.axis&&Math.max(Math.abs(dx),Math.abs(dy))>7)d.axis=Math.abs(dx)>Math.abs(dy)*1.12?"x":"y";
+ if(d.axis!=="x")return;
+ if(event&&event.cancelable)event.preventDefault();
+ const towardOpen=d.rtl?-dx:dx;
+ // When already open, the opposite movement reduces progress (closes it).
+ d.progress=d.wasOpen?1+towardOpen/d.width:towardOpen/d.width;
+ d.progress=Math.max(0,Math.min(1,d.progress));
+ const now=performance.now(),dt=Math.max(1,now-d.lastTime);
+ d.velocity=(x-d.lastX)/dt;d.lastX=x;d.lastTime=now;
+ setDrawerProgress(d.progress);
+}
+function endDrawerDrag(){
+ if(!drawerDrag)return;
+ const d=drawerDrag;drawerDrag=null;
+ drawerEl.classList.remove("dragging");backdropEl.classList.remove("dragging");
+ const velocityTowardOpen=d.rtl?-d.velocity:d.velocity;
+ const shouldOpen=d.progress>.34||(d.progress>.10&&velocityTowardOpen>.38);
+ drawer(shouldOpen);
+}
+document.addEventListener("touchstart",e=>{if(e.touches.length===1)beginDrawerDrag(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
+document.addEventListener("touchmove",e=>{if(drawerDrag&&e.touches.length===1)moveDrawerDrag(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+document.addEventListener("touchend",endDrawerDrag,{passive:true});
+document.addEventListener("touchcancel",endDrawerDrag,{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){drawer(false);closeLanguagePicker()}});
+applyTheme();applyLanguage();if(announcement)$("#announcementText").value=announcement;
+setTimeout(()=>$("#introLogo").classList.add("move-a"),850);
+setTimeout(()=>{
+  const logo=$("#introLogo"), letters=$("#introLetters"), initial=$("#introInitial");
+  if(logo&&letters&&initial){
+    const logoRect=logo.getBoundingClientRect();
+    const fontSize=parseFloat(getComputedStyle(logo).fontSize)||64;
+    const gap=fontSize*0.13;
+    const letterWidth=letters.getBoundingClientRect().width;
+    const aWidth=initial.getBoundingClientRect().width;
+    const totalWidth=letterWidth+gap+aWidth;
+    const start=(logoRect.width-totalWidth)/2;
+    letters.style.left=`${start}px`;
+    letters.style.transform="translateY(-50%)";
+    initial.style.left=`${start+letterWidth+gap}px`;
+    logo.classList.add("reveal-word");
+  }
+},1450);
+setTimeout(()=>$("#introScreen").classList.add("done"),2850);
+setTimeout(()=>$("#introScreen").remove(),3450);
+setTimeout(()=>document.body.classList.add("nav-ready"),4250);
+</script>
+</body></html>
